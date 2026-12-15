@@ -406,14 +406,19 @@ function tap2(s){if(mode!==2)return;cur=s;paint2();
   $("pkhead").textContent=TP.flag?L("flagof")(nmS(s)):TP.cap?L("capof")(nmS(s))+(guess[s]?" · "+L("cur")(nm(guess[s])):""):guess[s]?L("cur")(nm(guess[s])):TP.q;
   $("pkclear").hidden=!guess[s];$("pkfilter").value="";$("pkfilter").hidden=!!TP.flag;$("pklist").classList.toggle("flags",!!TP.flag);
   $("pklist").innerHTML=left.map(n=>`<button data-n="${n}" class="${n===guess[s]?"pri":""}">${TP.flag?`<img src="${FLAG[n]}" alt="">`:nm(n)}</button>`).join("");
-  $("picker").classList.add("on");$("pklist").scrollTop=0;}
+  pkArmed=false;$("picker").classList.add("on");$("pklist").scrollTop=0;}
+// The tap that opens the picker must not also pick an entry: on some phones (e.g. Firefox on Android)
+// the click that follows the map tap lands on the list that just opened. Only accept clicks whose
+// touch started inside the open picker.
+let pkArmed=false;
+$("picker").addEventListener("pointerdown",()=>{pkArmed=true;});$("picker").addEventListener("keydown",()=>{pkArmed=true;});
 function closePick(){$("picker").classList.remove("on");cur=null;paint2();}
 const lab2=()=>m2.labels(Object.fromEntries(Object.entries(guess).map(([k,n])=>[k,TP.flag?{img:FLAG[n]}:TP.kind!=="shape"||TP.cap?nm(n):TP.abbr[n]])));
-$("pklist").addEventListener("click",e=>{const bn=e.target.closest&&e.target.closest("button[data-n]");const n=bn&&bn.dataset.n;if(!n||!cur)return;
+$("pklist").addEventListener("click",e=>{if(!pkArmed)return;const bn=e.target.closest&&e.target.closest("button[data-n]");const n=bn&&bn.dataset.n;if(!n||!cur)return;
   guess[cur]=n;lab2();g2count();closePick();});
-$("pkclear").onclick=()=>{delete guess[cur];lab2();g2count();closePick();};
-$("pkclose").onclick=closePick;
-$("picker").addEventListener("click",e=>{if(e.target.id==="picker")closePick();});
+$("pkclear").onclick=()=>{if(!pkArmed)return;delete guess[cur];lab2();g2count();closePick();};
+$("pkclose").onclick=()=>{if(pkArmed)closePick();};
+$("picker").addEventListener("click",e=>{if(pkArmed&&e.target.id==="picker")closePick();});
 $("pkfilter").addEventListener("input",()=>{const q=norm($("pkfilter").value);
   for(const b of $("pklist").children)b.hidden=q&&!(!TP.cap&&norm(b.dataset.n).includes(q))&&!norm(nm(b.dataset.n)).includes(q);});
 $("g2done").onclick=()=>{if(Object.keys(guess).length<TP.items.length)$("confirm").classList.add("on");else g2end();};
