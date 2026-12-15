@@ -1,7 +1,7 @@
 // Offline-Speicher für das Geo-Quiz. Bei jeder Änderung an den Dateien VERSION erhöhen.
-const VERSION = "geo-quiz-v5";
+const VERSION = "geo-quiz-v6";
 const FILES = [
-  "./", "index.html", "app.js", "data.js", "flags.js", "world.js", "dach.js", "kfz.js", "vendor/qrcode.js", "manifest.webmanifest",
+  "./", "index.html", "app.js", "data.js", "flags.js", "world.js", "dach.js", "kfz.js", "nature.js", "vendor/qrcode.js", "manifest.webmanifest",
   "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-700-normal.woff2",
   "fonts/archivo-latin-600-normal.woff2", "fonts/archivo-latin-800-normal.woff2",
   "icons/favicon-32.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"

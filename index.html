@@ -112,6 +112,18 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .mapbox{position:relative;background:var(--sea);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .mapbox svg{position:absolute;inset:0;display:block;width:100%;height:100%}
 .st{fill:var(--land);stroke:var(--edge);stroke-width:.7;vector-effect:non-scaling-stroke;transition:fill .25s}
+.st.sea,.st.lake{fill:light-dark(#d3e4f6,#1c3152);stroke:none}
+.st.lake{stroke:light-dark(#9cbbe0,#35598f);stroke-width:.6}
+.st.mtn{fill:light-dark(#c9b48acc,#7a6a4ccc);stroke:light-dark(#b9a682,#7a6a4c);stroke-width:.6}
+.st.pt:where(.mtn){fill:light-dark(#8a7a5c,#c9b28a);stroke:var(--bg)}
+.st.pt:where(.lake){fill:light-dark(#d3e4f6,#1c3152);stroke:light-dark(#3a7fc4,#6aa6e6)}
+.st.line{fill:none;stroke:none}
+.st.line .v{fill:none;stroke:light-dark(#3a7fc4,#6aa6e6);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.st.line .h{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:stroke}
+.st.line.found .v{stroke:var(--ok);stroke-width:3.5}.st.line.miss .v,.st.line.wrong .v{stroke:var(--bad);stroke-width:3.5}
+.st.line.show .v{stroke:var(--hint);stroke-width:4.5}.st.line.set .v{stroke:light-dark(#6d4fd8,#a99bff);stroke-width:3.5}
+#start svg.map .line path{fill:none;stroke:#ffffffcc;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#start svg.map .line path.h{stroke:none}
 .st.found{fill:var(--ok)}
 .st.miss{fill:var(--bad)}
 .st.wrong{fill:var(--bad)}
@@ -312,6 +324,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>Weltkarten (<code>world.js</code>): ebenfalls world-atlas (ISC-Lizenz) mit Daten von Natural Earth (gemeinfrei). Geändert: je Kontinent zugeschnitten, neu projiziert und vereinfacht; die Krim gehört zur Ukraine, Nordzypern zu Zypern und Somaliland zu Somalia.</li>
     <li>Karten Österreich und Schweiz (<code>dach.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> Admin-1 (gemeinfrei). Geändert: zugeschnitten, projiziert und vereinfacht.</li>
     <li>Kfz-Kennzeichen (<code>kfz.js</code>): <a href="https://github.com/openpotato/kfz-kennzeichen" target="_blank" rel="noopener">openpotato/kfz-kennzeichen</a>, Lizenz <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>; Quelle dort: Kraftfahrt-Bundesamt. Geändert: Namen vereinheitlicht, gültige Antworten ergänzt. Die Datei <code>kfz.js</code> steht ebenfalls unter der ODbL 1.0.</li>
+    <li>Flüsse, Gebirge, Meere und Seen (<code>nature.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> 10m (gemeinfrei). Geändert: ausgewählt, zugeschnitten, projiziert und vereinfacht. Die Lage der deutschen Mittelgebirge ist eine eigene Näherung.</li>
     <li>Städte: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, über das Paket all-the-cities (MIT-Lizenz). Geändert: Auswahl der Städte ab 100.000 Einwohnern, auf die Karte umgerechnet.</li>
     <li>Flaggen: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> von Panayiotis Lipiridis (MIT-Lizenz). Geändert: mit svgo verkleinert, sehr detailreiche Flaggen in kleine Bilder (WebP) umgewandelt. Alle Flaggen im einheitlichen Format 4:3, die echten Seitenverhältnisse weichen teils ab.</li>
     <li>Länder- und Hauptstadtnamen: eigene Zusammenstellung. Für die Niederlande zählt Amsterdam, für die Schweiz die Bundesstadt Bern. Bei mehreren oder umstrittenen Hauptstädten zählen alle gängigen.</li>
@@ -333,6 +346,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>World maps (<code>world.js</code>): also world-atlas (ISC license) with data from Natural Earth (public domain). Changed: cropped per continent, reprojected and simplified; Crimea belongs to Ukraine, Northern Cyprus to Cyprus and Somaliland to Somalia.</li>
     <li>Maps of Austria and Switzerland (<code>dach.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> admin-1 (public domain). Changed: cropped, projected and simplified.</li>
     <li>Number plates (<code>kfz.js</code>): <a href="https://github.com/openpotato/kfz-kennzeichen" target="_blank" rel="noopener">openpotato/kfz-kennzeichen</a>, license <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>; their source: Federal Motor Transport Authority (KBA). Changed: names normalized, accepted answers added. The file <code>kfz.js</code> is also available under the ODbL 1.0.</li>
+    <li>Rivers, mountains, seas and lakes (<code>nature.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> 10m (public domain). Changed: selected, cropped, projected and simplified. The position of the German low mountain ranges is our own approximation.</li>
     <li>Cities: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via the all-the-cities package (MIT license). Changed: cities with 100,000 people or more selected and projected onto the map.</li>
     <li>Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT license). Changed: minified with svgo, very detailed flags converted to small images (WebP). All flags are shown as 4:3, some real proportions differ.</li>
     <li>Country and capital names: own compilation. For the Netherlands Amsterdam counts, for Switzerland the federal city of Bern. Where there are several or disputed capitals, all common ones count.</li>
@@ -354,6 +368,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 <script src="world.js"></script>
 <script src="dach.js"></script>
 <script src="kfz.js"></script>
+<script src="nature.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="app.js"></script>
 </body>

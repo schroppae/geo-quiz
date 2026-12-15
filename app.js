@@ -82,6 +82,18 @@ for(const [c,[cd,ce]] of Object.entries(CONT)){const m=WD.maps[c],k="w_"+c,items
   derive(k,"flag",{flag:true},{
     de:{label:lab[0]+" · Flaggen",vlabel:"Flaggen",title:t3[0],intro:"Erkennst du sie alle?",ph:"Land eintippen …",noun:"Länder",hint:"",credit:"Flaggen: flag-icons (MIT-Lizenz), alle im Format 4:3. "+crd[0]},
     en:{label:lab[1]+" · Flags",vlabel:"Flags",title:t3[1],intro:"Can you tell them all?",ph:"Type a country …",noun:"countries",hint:"",credit:"Flags: flag-icons (MIT license), all shown as 4:3. "+crd[1]}});}
+// ---------- rivers, mountains, seas ----------
+{const NT=window.NAT;for(const m of ["eu","de"])Object.assign(ENN,NT[m].en);
+ const NAL={"Adriatisches Meer":["Adria"],"Ägäisches Meer":["Ägäis","Aegean"],"Atlantischer Ozean":["Atlantik","Atlantic"],"Ärmelkanal":["Kanal","Channel","La Manche"],"Europäisches Nordmeer":["Nordmeer","Norwegische See"],"Kaspisches Meer":["Kaspisee"],
+  "Skandinavisches Gebirge":["Skanden","Skandinavische Gebirge"],"Dinarisches Gebirge":["Dinariden","Dinarische Alpen"],"Apennin":["Apenninen","Appennin"],"Kaukasus":["Caucasus Mountains"],"Grampian Mountains":["Grampians","Schottisches Hochland"],"Ural":["Uralgebirge"],
+  "Themse":["Thames"],"Weichsel":["Wisla","Wisła"],"Memel":["Neman","Nemunas"],"Düna":["Daugava","Dvina"],"Dnister":["Dnjestr","Dniester","Dnestr"],"Dnepr":["Dnipro","Dnjepr"],"Wolga":["Volga"],"Rhône":["Rhone"],"Tajo":["Tejo","Tagus"],"Tiber":["Tevere"],"Duero":["Douro"],
+  "Mosel":["Moselle"],"Neiße":["Neisse","Lausitzer Neiße"],"Mulde":["Zwickauer Mulde"],"Alpen":["Bayerische Alpen","Alps"],"Bayerischer Wald":["Böhmerwald"],"Schwäbische Alb":["Schwäbischer Jura"],"Bodensee":["Lake Constance"]};
+ const mk2=(b,m,tx)=>{const G=window.NAT[m].geo,items=Object.keys(G).sort(byName);
+   derive(b,"nat",{kind:"geo",geo:G,items,bg:b==="eu"?EU.bg.concat(Object.values(EU.shapes)):Object.values(DED.states),dots:{},abbr:{},alias:NAL},tx);};
+ mk2("eu","eu",{de:{label:"Europa · Flüsse, Berge, Meere",vlabel:"Flüsse, Berge, Meere",title:"Flüsse, Gebirge und Meere Europas",intro:"Von der Wolga bis zur Biskaya: 22 Flüsse, 17 Gebirge und 21 Meere.",ph:"Fluss, Gebirge oder Meer …",noun:"Namen",q:"Was ist das?",hint:"Tippfehler zählen, englische Namen auch.",credit:"Kartendaten: Natural Earth (gemeinfrei). Flüsse und Gebirge vereinfacht; Gebirge als ungefähre Flächen."},
+   en:{label:"Europe · Rivers, mountains, seas",vlabel:"Rivers, mountains, seas",title:"Rivers, mountains and seas of Europe",intro:"From the Volga to the Bay of Biscay: 22 rivers, 17 mountain ranges and 21 seas.",ph:"River, range or sea …",noun:"names",q:"What is this?",hint:"Typos count, and so do German names.",credit:"Map data: Natural Earth (public domain). Rivers and ranges simplified; ranges as rough areas."}});
+ mk2("bl","de",{de:{label:"Deutschland · Flüsse, Berge, Seen",vlabel:"Flüsse, Berge, Seen",title:"Flüsse, Gebirge, Meere und Seen Deutschlands",intro:"20 Flüsse, 18 Gebirge, Nord- und Ostsee und 7 Seen.",ph:"Fluss, Gebirge, Meer oder See …",noun:"Namen",q:"Was ist das?",hint:"Tippfehler zählen, englische Namen auch.",credit:"Kartendaten: svg-maps/germany (CC BY 4.0) und Natural Earth (gemeinfrei). Gebirge sind als Punkte an ihrer ungefähren Mitte eingezeichnet."},
+   en:{label:"Germany · Rivers, mountains, lakes",vlabel:"Rivers, mountains, lakes",title:"Rivers, mountains, seas and lakes of Germany",intro:"20 rivers, 18 mountain ranges, the North and Baltic Sea and 7 lakes.",ph:"River, range, sea or lake …",noun:"names",q:"What is this?",hint:"Typos count, and so do German names.",credit:"Map data: svg-maps/germany (CC BY 4.0) and Natural Earth (public domain). Ranges are marked with a dot at their rough center."}});}
 // ---------- Austria and Switzerland ----------
 const DA=window.DACH;
 // Kürzel: [Name, Englisch, Hauptstadt DE, Hauptstadt EN, weitere Namen des Gebiets, weitere Namen der Hauptstadt]
@@ -207,6 +219,11 @@ function match(input,live){
 // ---------- map ----------
 function drawMap(svg,tp,cls){
   let h="";
+  if(tp.kind==="geo"){const G=tp.geo,it=s=>{const g=G[s];return g.t==="l"?`<g class="${cls} line" data-c="${cls} line" data-s="${s}"><path class="h" d="${g.d}"/><path class="v" d="${g.d}"/></g>`:
+      g.t==="p"?`<circle class="${cls} pt ${g.c}" data-c="${cls} pt ${g.c}" data-s="${s}" cx="${g.x}" cy="${g.y}" r="5"/>`:`<path class="${cls} ${g.c}" data-c="${cls} ${g.c}" data-s="${s}" d="${g.d}"/>`;};
+    const ord={sea:0,riv:1,mtn:2,lake:3};const rest=tp.items.filter(s=>G[s].c!=="sea").sort((a,b)=>(G[a].t==="p")-(G[b].t==="p")||ord[G[a].c]-ord[G[b].c]);
+    svg.innerHTML=tp.items.filter(s=>G[s].c==="sea").map(it).join("")+`<g class="bgs">${tp.bg.map(d=>`<path class="bg" d="${d}"/>`).join("")}</g>`+rest.map(it).join("")+`<g class="lbls"></g>`;
+    return Object.fromEntries([...svg.querySelectorAll("[data-s]")].map(p=>[p.dataset.s,p]));}
   const dots=tp.dots||{};
   h=`<g class="bgs${tp.kind==="shape"?" dim":""}">${(tp.bg||[]).concat(Object.keys(dots).map(s=>tp.shapes[s]||"")).map(d=>`<path class="bg" d="${d}"/>`).join("")}</g>`;
   if(tp.kind==="shape")h+=tp.items.filter(s=>!dots[s]).map(s=>`<path class="${cls}" data-s="${s}" d="${tp.shapes[s]}"/>`).join("")+
@@ -254,7 +271,7 @@ function makeMap(box,onTap){
     else if(pts.size===1){const [a]=[...pts.values()];start={x:a.x,y:a.y,vb:[...vb]};pinch=null;}};
   svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);if(!pts.size){start=null;pinch=null}});
   svg.addEventListener("wheel",e=>{e.preventDefault();const c=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY>0?1.15:1/1.15,c.x,c.y);},{passive:false});
-  function at(x,y){const el=document.elementFromPoint(x,y);return el&&el.dataset&&el.dataset.s&&svg.contains(el)?el.dataset.s:null;}
+  function at(x,y){const el=document.elementFromPoint(x,y),g=el&&el.closest&&el.closest("[data-s]");return g&&svg.contains(g)?g.dataset.s:null;}
   function hit(x,y){
     if(tp.kind==="point"){const p=toSvg(x,y);let best=null,bd=1e9; // nearest dot within 24px
       for(const s of tp.items){const d=Math.hypot(CITY[s][0]-p.x,CITY[s][1]-p.y);if(d<bd){bd=d;best=s;}}
@@ -267,6 +284,7 @@ function makeMap(box,onTap){
         if(t.img)return `<image href="${t.img}" data-x="${cx}" data-y="${cy}" preserveAspectRatio="none"/>`;
         return `<text class="pl" data-x="${cx}" x="${cx}" y="${cy}">${t}</text>`;}
       const b=paths[s].getBBox();let cx=b.x+b.width/2,cy=b.y+b.height/2;
+      if(el.classList.contains("line")){const v=el.querySelector(".v"),q=v.getPointAtLength(v.getTotalLength()*.5);cx=q.x;cy=q.y;}
       if(t.img){if(s==="Russland")cx-=b.width*.3,cy+=b.height*.15;if(s==="Norwegen")cx-=b.width*.25,cy+=b.height*.3;
         const w=Math.min(b.width*.75,b.height*.75*4/3,90),h=w*.75;return `<image class="fl" href="${t.img}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;}
       if(s==="Florida")cx+=b.width*.2;if(s==="Michigan")cx+=b.width*.15,cy+=b.height*.2;if(s==="Louisiana")cx-=b.width*.15;
@@ -345,7 +363,7 @@ function renderList(fresh,missing){
   for(const [s,c] of all){const n=nmL(s);if(n[0]!==F){F=n[0];h+=`<div class="letter">${F}</div>`;}h+=`<span class="chip ${c}">${n}</span>`;}
   $("g1list").innerHTML=h;}
 function take(s){found.add(s);m1.paths[s].classList.add("found");$("g1n").textContent=found.size;renderList(s);vib();
-  if(TP.kind==="point")m1.labels(Object.fromEntries([...found].map(x=>[x,nm(x)])));
+  if(TP.kind==="point"||TP.kind==="geo")m1.labels(Object.fromEntries([...found].map(x=>[x,nm(x)])));
   $("g1in").value="";if(TP.flag)nextFlag();else if(found.size===TP.items.length)g1end();}
 function g1try(live){const v=$("g1in").value;const s=match(v,live);const fb=$("g1fb");
   if(!s){if(!live&&norm(v).length){fb.className="fb bad";fb.textContent=L("unknown")(v.trim());}return;}
@@ -374,7 +392,7 @@ function g2start(){mode=2;guess={};cur=null;m2.load(TP);m2.labels({});
 function g2count(){const n=Object.keys(guess).length,N=TP.items.length;$("g2n").textContent=n;
   $("g2fb").className="fb info";$("g2fb").textContent=n===N?L("allset"):n?L("again2"):L("start2")(TP.kind==="point");
   $("g2done").classList.toggle("pri",n===N);}
-function paint2(){for(const [k,p] of Object.entries(m2.paths))p.setAttribute("class","st"+(p.tagName==="circle"?" pt":"")+(k===cur?" show":guess[k]?" set":""));}
+function paint2(){for(const [k,p] of Object.entries(m2.paths))p.setAttribute("class",(p.dataset.c||"st"+(p.tagName==="circle"?" pt":""))+(k===cur?" show":guess[k]?" set":""));}
 function tap2(s){if(mode!==2)return;cur=s;paint2();
   const used=new Set(Object.values(guess));
   const left=TP.items.filter(n=>!used.has(n)||n===guess[s]).sort(byNm);
@@ -383,7 +401,7 @@ function tap2(s){if(mode!==2)return;cur=s;paint2();
   $("pklist").innerHTML=left.map(n=>`<button data-n="${n}" class="${n===guess[s]?"pri":""}">${TP.flag?`<img src="${FLAG[n]}" alt="">`:nm(n)}</button>`).join("");
   $("picker").classList.add("on");$("pklist").scrollTop=0;}
 function closePick(){$("picker").classList.remove("on");cur=null;paint2();}
-const lab2=()=>m2.labels(Object.fromEntries(Object.entries(guess).map(([k,n])=>[k,TP.flag?{img:FLAG[n]}:TP.kind==="point"||TP.cap?nm(n):TP.abbr[n]])));
+const lab2=()=>m2.labels(Object.fromEntries(Object.entries(guess).map(([k,n])=>[k,TP.flag?{img:FLAG[n]}:TP.kind!=="shape"||TP.cap?nm(n):TP.abbr[n]])));
 $("pklist").addEventListener("click",e=>{const bn=e.target.closest&&e.target.closest("button[data-n]");const n=bn&&bn.dataset.n;if(!n||!cur)return;
   guess[cur]=n;lab2();g2count();closePick();});
 $("pkclear").onclick=()=>{delete guess[cur];lab2();g2count();closePick();};
@@ -494,7 +512,14 @@ function card(r,name,modeTxt,sub,N){
   const col={ok:"#17a05d",miss:"#e5483b",none:"#c4cad6"};
   x.lineWidth=1.2/s*.9;x.strokeStyle="#fff";x.lineJoin="round";
   x.fillStyle="#e7eaf0";for(const d of TP.bg||[]){const p=new Path2D(d);x.fill(p);x.stroke(p);}
-  if(TP.kind==="shape"){const dots=TP.dots||{};
+  if(TP.kind==="geo"){const G=TP.geo,base={sea:"#cfe0f3",mtn:"#d8cdb8",lake:"#cfe0f3",riv:"#7aa7d6"},cc=st=>r.colors[st]==="none"?base[G[st].c]:col[r.colors[st]];
+    for(const st of TP.items.filter(k=>G[k].c==="sea")){const p=new Path2D(G[st].d);x.fillStyle=cc(st);x.fill(p);}
+    x.fillStyle="#e7eaf0";for(const d of TP.bg){const p=new Path2D(d);x.fill(p);x.stroke(p);}
+    for(const st of TP.items){const g=G[st];if(g.c==="sea")continue;
+      if(g.t==="a"){const p=new Path2D(g.d);x.fillStyle=cc(st);x.fill(p);}
+      else if(g.t==="l"){const p=new Path2D(g.d);x.save();x.strokeStyle=cc(st);x.lineWidth=(r.colors[st]==="none"?2:3.2)/s;x.stroke(p);x.restore();}
+      else{x.beginPath();x.moveTo(g.x,g.y-9/s*1.6);x.lineTo(g.x+8/s*1.6,g.y+6/s*1.6);x.lineTo(g.x-8/s*1.6,g.y+6/s*1.6);x.closePath();x.fillStyle=cc(st)==="#d8cdb8"?"#8a7a5c":cc(st);x.fill();}}}
+  else if(TP.kind==="shape"){const dots=TP.dots||{};
     for(const st of TP.items){const p=new Path2D(TP.shapes[st]);x.fillStyle=dots[st]?"#e7eaf0":col[r.colors[st]];x.fill(p);x.stroke(p);}
     x.lineWidth=1.5/s;for(const [st,[dx,dy]] of Object.entries(dots)){x.beginPath();x.arc(dx,dy,6/s*1.6,0,7);x.fillStyle=col[r.colors[st]];x.fill();x.stroke();}
     if(r.lbl){x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
