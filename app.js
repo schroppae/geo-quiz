@@ -153,6 +153,9 @@ const S={
       mixc:(s,g,r)=>`${s}: ${g} statt ${r}`,mixf:(s,g)=>`${s}: Flagge von ${g}`,lg3:["richtig","falsch"],sub3:t=>`richtig in ${t}`,
       th_auto:"◐ Auto",th_light:"☀ Hell",th_dark:"☾ Dunkel",thlab:"Farbschema",vibon:"Vibration: an",viboff:"Vibration: aus",
       m1k:"Ein Kennzeichen wird gezeigt, du tippst die Stadt oder den Kreis ein. Ein Versuch pro Kennzeichen.",m2k:"Auswählen",m2kt:"Ein Kennzeichen wird gezeigt, du wählst aus vier Orten den richtigen.",m3kt:"Ein Kennzeichen wird gezeigt, du tippst sein Bundesland auf der Karte an.",
+      rvtitle:"Auflösung",rview:"Auflösung auf der Karte",rvtip:"Tippe auf die Karte: Du siehst, was du geantwortet hast und was richtig ist.",rvok:w=>`${w}: richtig ✓`,rvopen:w=>`${w}: nicht beantwortet`,rvnotask:w=>`${w}: kam nicht mehr dran`,
+      rvmissing:w=>`${w}: hast du nicht genannt`,rvflag1:(s,g)=>`Flagge von ${s}: du hast ${g} getippt`,rvskip:w=>`${w}: übersprungen`,rvflag2:(s,g)=>`${s}: du hast die Flagge von ${g} gewählt. Blau: wo diese Flagge hingehört.`,
+      rvgave:(s,g,r)=>`${s}: deine Antwort ${g}, richtig ist ${r}. Blau: wo ${g} hingehört.`,rvtap:(w,g)=>`${w}: du hast ${g} angetippt (blau).`,rvmine:"Deine Antworten zeigen",rvright:"Richtige Namen zeigen",
       kwhat:"Wofür steht",kwhere:"Welches Bundesland?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Leider nein: ${c} = ${n}`,kwrong3:(c,n,st)=>`Leider nein: ${c} = ${n}, liegt in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (du: ${x})`:`${c} = ${n}`},
   en:{sub:"Pick a way to play.",m1:"Type them",m2:"Label the map",zoomtip:"Zoom with two fingers or the buttons on the map.",name:"Your name",nameph:"for the scorecard",sh1:"Share link",sh2:"Show QR code",quit:"Quit",
       tipfast:"Tip: names that match exactly are taken right away.",solve:"Reveal",holdimg:"Press and hold the image to save or share it.",copyres:"Copy result as text",again:"Play again",home:"Back to menu",shareapp:"Share app",
@@ -173,6 +176,9 @@ const S={
       mixc:(s,g,r)=>`${s}: ${g} instead of ${r}`,mixf:(s,g)=>`${s}: flag of ${g}`,lg3:["correct","wrong"],sub3:t=>`correct in ${t}`,
       th_auto:"◐ Auto",th_light:"☀ Light",th_dark:"☾ Dark",thlab:"Color scheme",vibon:"Vibration: on",viboff:"Vibration: off",
       m1k:"A plate is shown and you type the city or district. One try per plate.",m2k:"Pick one",m2kt:"A plate is shown and you pick the right place out of four.",m3kt:"A plate is shown and you tap its state on the map.",
+      rvtitle:"Solution",rview:"Solution on the map",rvtip:"Tap the map to see what you answered and what is correct.",rvok:w=>`${w}: correct ✓`,rvopen:w=>`${w}: not answered`,rvnotask:w=>`${w}: not asked`,
+      rvmissing:w=>`${w}: you didn’t name it`,rvflag1:(s,g)=>`Flag of ${s}: you typed ${g}`,rvskip:w=>`${w}: skipped`,rvflag2:(s,g)=>`${s}: you picked the flag of ${g}. Blue: where that flag belongs.`,
+      rvgave:(s,g,r)=>`${s}: you said ${g}, correct is ${r}. Blue: where ${g} belongs.`,rvtap:(w,g)=>`${w}: you tapped ${g} (blue).`,rvmine:"Show your answers",rvright:"Show correct names",
       kwhat:"What is",kwhere:"Which state?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Not quite: ${c} = ${n}`,kwrong3:(c,n,st)=>`Not quite: ${c} = ${n}, in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (you: ${x})`:`${c} = ${n}`}};
 let lang=null;const L=k=>S[lang][k];
 const nmS=s=>lang==="en"&&ENN[s]||s; // Name des Gebiets
@@ -182,6 +188,7 @@ const nmL=s=>TP.cap&&capN(s)!==nmS(s)?`${capN(s)} (${nmS(s)})`:nm(s);
 const bt=()=>TP.base||topic;
 const rl=r=>r.label.split("|")[lang==="en"?1:0];
 let topic="us",TP=T.us;
+const abl=x=>TP.abbr&&TP.abbr[x]||nmS(x); // short label on a shape
 const mName=m=>TP.plate&&m===2?L("m2k"):L("m"+m);
 
 // ---------- name matching ----------
@@ -289,7 +296,7 @@ function makeMap(box,onTap){
         const w=Math.min(b.width*.75,b.height*.75*4/3,90),h=w*.75;return `<image class="fl" href="${t.img}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;}
       if(s==="Florida")cx+=b.width*.2;if(s==="Michigan")cx+=b.width*.15,cy+=b.height*.2;if(s==="Louisiana")cx-=b.width*.15;
       if(s==="Brandenburg")cx-=b.width*.3,cy+=b.height*.15;if(s==="Niedersachsen")cy+=b.height*.15;
-      let fs=Math.min(bt()==="bl"?30:["at","ch"].includes(bt())?22:13,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
+      const cap=bt()==="bl"?30:["at","ch"].includes(bt())?22:13;let fs=Math.min(t.length<=3?cap*2:cap,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
     scale();}
   function labelData(){return [...lblG.children].filter(e=>e.tagName==="text").map(e=>[+e.getAttribute("x"),+e.getAttribute("y"),e.dataset.fs?+e.dataset.fs:0,e.textContent]);}
   function ensure(s){const b=paths[s].getBBox(); // make sure the item is visible
@@ -363,7 +370,7 @@ function renderList(fresh,missing){
   for(const [s,c] of all){const n=nmL(s);if(n[0]!==F){F=n[0];h+=`<div class="letter">${F}</div>`;}h+=`<span class="chip ${c}">${n}</span>`;}
   $("g1list").innerHTML=h;}
 function take(s){found.add(s);m1.paths[s].classList.add("found");$("g1n").textContent=found.size;renderList(s);vib();
-  if(TP.kind==="point"||TP.kind==="geo")m1.labels(Object.fromEntries([...found].map(x=>[x,nm(x)])));
+  m1.labels(Object.fromEntries([...found].map(x=>[x,TP.kind==="shape"?abl(x):nm(x)])));
   $("g1in").value="";if(TP.flag)nextFlag();else if(found.size===TP.items.length)g1end();}
 function g1try(live){const v=$("g1in").value;const s=match(v,live);const fb=$("g1fb");
   if(!s){if(!live&&norm(v).length){fb.className="fb bad";fb.textContent=L("unknown")(v.trim());}return;}
@@ -380,9 +387,9 @@ $("g1skip").onclick=()=>{if(mode!==1||!TP.flag)return;const want=fq[fi];fwrong[w
   $("g1fb").className="fb info";$("g1fb").textContent=L("fskip")(nmS(want));$("g1in").value="";renderList(null);nextFlag();$("g1in").focus();};
 function g1end(){clearInterval(timer);const t=secs();
   if(TP.flag){const miss=Object.keys(fwrong).map(s=>L("fmiss")(nmS(s),fwrong[s]&&nmS(fwrong[s])));
-    finish({mode:1,n:found.size,t,miss,colors:Object.fromEntries(TP.items.map(s=>[s,found.has(s)?"ok":s in fwrong?"miss":"none"]))});return;}
+    finish({mode:1,n:found.size,t,miss,ans:{...fwrong},colors:Object.fromEntries(TP.items.map(s=>[s,found.has(s)?"ok":s in fwrong?"miss":"none"]))});return;}
   const miss=TP.items.filter(s=>!found.has(s)).sort(byNm).map(nmL);
-  finish({mode:1,n:found.size,t,miss,colors:Object.fromEntries(TP.items.map(s=>[s,found.has(s)?"ok":"miss"]))});}
+  finish({mode:1,n:found.size,t,miss,ans:{},colors:Object.fromEntries(TP.items.map(s=>[s,found.has(s)?"ok":"miss"]))});}
 
 // ---------- variant 2: tap, pick the name ----------
 const m2=makeMap($("g2map"),tap2);
@@ -414,7 +421,7 @@ function g2end(){clearInterval(timer);closePick();const t=secs();
   const ok=TP.items.filter(s=>guess[s]===s).length;
   const mix=TP.items.filter(s=>guess[s]&&guess[s]!==s).map(s=>TP.flag?L("mixf")(nmS(s),nmS(guess[s])):TP.cap?L("mixc")(nmS(s),nm(guess[s]),nm(s)):L("mix")(nm(s),nm(guess[s])));
   const open=TP.items.filter(s=>!guess[s]).sort(byNm).map(TP.flag?nmS:nmL);
-  finish({mode:2,n:ok,t,done:Object.keys(guess).length,miss:[],mix,open,lbl:TP.kind==="shape"&&!TP.flag?m2.labelData():null,
+  finish({mode:2,n:ok,t,done:Object.keys(guess).length,miss:[],mix,open,ans:{...guess},lbl:TP.kind==="shape"&&!TP.flag?m2.labelData():null,
     colors:Object.fromEntries(TP.items.map(s=>[s,guess[s]===s?"ok":guess[s]?"miss":"none"]))});}
 
 // ---------- variant 3: a name is shown, tap the right spot ----------
@@ -426,7 +433,7 @@ function g3start(){mode=3;q3=shuffle([...TP.items]);i3=0;ok3=new Set();bad3={};l
 function ask3(){const s=q3[i3];$("g3k").textContent=`${i3+1}/${q3.length}`;
   $("g3lab").textContent=TP.flag?L("whereflag"):L("where");$("g3q").textContent=TP.flag?"":nm(s)+"?";
   $("g3img").hidden=!TP.flag;if(TP.flag)$("g3img").src=FLAG[s];}
-const lab3=extra=>m3.labels(Object.assign(TP.kind==="point"?Object.fromEntries([...ok3,...Object.keys(bad3)].map(x=>[x,nm(x)])):{},extra||{}));
+const lab3=extra=>m3.labels(Object.assign(Object.fromEntries([...ok3,...Object.keys(bad3)].map(x=>[x,TP.kind==="shape"?abl(x):nm(x)])),extra||{}));
 function next3(d){lock3=true;setTimeout(()=>{if(mode!==3)return;lock3=false;i3++;if(i3>=q3.length)g3end();else ask3();},d);}
 function tap3(t){if(mode!==3||lock3)return;const s=q3[i3],fb=$("g3fb");
   if(t===s){ok3.add(s);m3.paths[s].classList.add("found");$("g3n").textContent=ok3.size;vib();
@@ -437,7 +444,7 @@ function tap3(t){if(mode!==3||lock3)return;const s=q3[i3],fb=$("g3fb");
   lock3=true;setTimeout(()=>{pt.classList.remove("wrong");ps.classList.remove("show");ps.classList.add("miss");if(mode===3)lab3();next3(0);},1700);}
 function g3end(){clearInterval(timer);const t=secs();
   const miss=Object.entries(bad3).map(([s,x])=>L("miss3")(TP.flag?L("flagn")(nmS(s)):TP.cap?nmL(s):nm(s),nmS(x)));
-  finish({mode:3,n:ok3.size,t,done:ok3.size+miss.length,miss,colors:Object.fromEntries(TP.items.map(s=>[s,ok3.has(s)?"ok":s in bad3?"miss":"none"]))});}
+  finish({mode:3,n:ok3.size,t,done:ok3.size+miss.length,miss,ans:{...bad3},colors:Object.fromEntries(TP.items.map(s=>[s,ok3.has(s)?"ok":s in bad3?"miss":"none"]))});}
 
 // ---------- license plate game (modes 1-3) ----------
 const mk=makeMap($("gkmap"),kTap);
@@ -484,7 +491,39 @@ function finish(r){mode=0;last=r;const name=$("pname").value.trim(),N=TP.items.l
   $("rmissed").textContent=r.plate?(r.miss.length?L("wrongs")(r.miss.length)+r.miss.join(" · "):L("nomix")):r.mode===1?(r.miss.length?(TP.flag?L("wrongs")(r.miss.length):L("missing"))+r.miss.join(", "):""):
     r.mode===3?(r.miss.length?L("mixes")(r.miss.length)+r.miss.join(" · ")+".":L("nomix")):
     [r.mix.length?L("mixes")(r.mix.length)+r.mix.join(" · ")+".":L("nomix"),r.open.length?L("open")+r.open.join(", "):""].filter(Boolean).join("\n\n");
-  $("rimg").src=card(r,name,modeTxt,sub,N);show("res");}
+  $("rimg").src=card(r,name,modeTxt,sub,N);$("rview").hidden=!!r.plate;show("res");}
+// ---------- review the solution on a zoomable map ----------
+const mr=makeMap($("rvmap"),tapR);
+let rsel=null,rmine=false;
+const rcls={ok:"found",miss:"miss",none:""};
+function rvOpen(){if(!last||last.plate)return;rsel=null;rmine=false;mr.load(TP);
+  const N=TP.items.length;$("rvn").textContent=last.n;$("rvN").textContent=N;
+  $("rvrow").hidden=last.mode!==2;rvPaint();show("rv");mr.reset();}
+function rvLabel(x){return TP.flag?{img:FLAG[x]}:TP.kind==="shape"?(TP.cap?nm(x):abl(x)):nm(x);}
+function rvPaint(){const r=last,a=r.ans||{};
+  for(const [k,p] of Object.entries(mr.paths)){const base=p.dataset.c||"st"+(p.tagName==="circle"?" pt":"");
+    let c=rcls[r.colors[k]]||"";if(rsel){if(k===rsel)c="show";else if(a[rsel]&&a[rsel]===k&&r.colors[rsel]==="miss")c="set";}
+    p.setAttribute("class",base+(c?" "+c:""));}
+  let L1={};
+  if(rmine)L1=Object.fromEntries(Object.entries(a).filter(([k,g])=>g).map(([k,g])=>[k,rvLabel(g)]));
+  else if(TP.kind==="shape")L1=Object.fromEntries(TP.items.map(x=>[x,rvLabel(x)]));
+  else L1=Object.fromEntries(TP.items.filter(x=>r.colors[x]==="miss").map(x=>[x,rvLabel(x)]));
+  if(rsel&&!rmine)L1[rsel]=TP.kind==="shape"&&!TP.flag&&!TP.cap?nmS(rsel):rvLabel(rsel);
+  if(rsel&&!rmine&&a[rsel]&&r.colors[rsel]==="miss"&&TP.items.includes(a[rsel])&&last.mode!==1)L1[a[rsel]]=TP.kind==="shape"&&!TP.flag&&!TP.cap?nmS(a[rsel]):rvLabel(a[rsel]);
+  mr.labels(L1);
+  $("rvmine").textContent=L(rmine?"rvright":"rvmine");
+  const fb=$("rvfb");if(!rsel){fb.className="fb info";fb.textContent=L("rvtip");return;}
+  const s=rsel,st=r.colors[s],g=a[s],who=TP.flag?L("flagn")(nmS(s)):nmL(s);
+  if(st==="ok"){fb.className="fb ok";fb.textContent=L("rvok")(who);return;}
+  fb.className=st==="miss"?"fb bad":"fb info";
+  if(st==="none"){fb.textContent=L(r.mode===3?"rvnotask":"rvopen")(who);return;}
+  if(r.mode===1)fb.textContent=TP.flag?(g?L("rvflag1")(nmS(s),nmS(g)):L("rvskip")(who)):L("rvmissing")(who);
+  else if(r.mode===2)fb.textContent=TP.flag?L("rvflag2")(nmS(s),nmS(g)):L("rvgave")(TP.cap?L("capof")(nmS(s)).replace("?",""):nmS(s),nm(g),nm(s));
+  else fb.textContent=L("rvtap")(who,nmS(g));}
+function tapR(s){rsel=rsel===s?null:s;rvPaint();}
+$("rview").onclick=rvOpen;
+$("rvback").onclick=()=>show("res");
+$("rvmine").onclick=()=>{rmine=!rmine;rvPaint();};
 function card(r,name,modeTxt,sub,N){
   const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   x.fillStyle="#1f4ed8";x.fillRect(0,0,W,H);
