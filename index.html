@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Geo-Quiz: USA, Europa und Deutschland</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="Ein Geografie-Quiz für das Handy zu den 50 US-Bundesstaaten, den Ländern Europas, den 16 deutschen Bundesländern und den deutschen Großstädten. Dazu Hauptstädte und die Flaggen Europas. Man tippt so viele Namen wie möglich ein, Tippfehler zählen, beschriftet eine zoombare Karte und sieht erst am Ende, was richtig war, oder sucht einen angezeigten Namen auf der Karte. Mit dunklem Modus. Am Ende gibt es eine Scorecard zum Teilen. Karten-Ratespiel im Stil eines Länderquiz, auf Deutsch und Englisch spielbar.">
+<meta name="claude:search" content="Ein Geografie-Quiz für das Handy zu den 50 US-Bundesstaaten, den Ländern Europas und der ganzen Welt nach Kontinenten, den 16 deutschen Bundesländern und den deutschen Großstädten. Dazu Hauptstädte und Flaggen. Man tippt so viele Namen wie möglich ein, Tippfehler zählen, beschriftet eine zoombare Karte und sieht erst am Ende, was richtig war, oder sucht einen angezeigten Namen auf der Karte. Mit dunklem Modus. Am Ende gibt es eine Scorecard zum Teilen. Karten-Ratespiel im Stil eines Länderquiz, auf Deutsch und Englisch spielbar.">
 <meta name="theme-color" content="#1f4ed8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -113,6 +113,8 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
 .zoom button{min-height:44px;min-width:44px;padding:0 10px;background:var(--bg);box-shadow:0 1px 4px #0003;font-size:14px}
 .zoom button.sq{font-size:22px;padding:0}
+.zoom .regs{display:flex;gap:6px;overflow-x:auto;max-width:calc(100vw - 190px);scrollbar-width:none}
+.zoom .regs button{flex:none}
 .tip{position:absolute;left:8px;bottom:8px;background:var(--bg);color:var(--ink);font-size:13px;padding:4px 8px;border-radius:8px;opacity:.85;pointer-events:none}
 #g2.on,#g3.on{height:100vh;height:100dvh;min-height:0}
 #g2 .mapbox,#g3 .mapbox{flex:1;min-height:200px}
@@ -175,6 +177,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <button class="langb" id="langb" data-i="langbtn">English</button>
     <button class="langb" id="themeb" data-ia="thlab">◐ Auto</button>
     <div class="topics" id="topics" role="radiogroup" data-ia="topic"></div>
+    <div class="variants" id="conts" role="radiogroup" hidden></div>
     <div class="variants" id="variants" role="radiogroup" hidden></div>
     <h1 id="stitle">Alle 50 US-Staaten</h1>
     <p id="sintro"></p>
@@ -280,9 +283,10 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>USA-Karte: <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener">us-atlas</a> von Mike Bostock (ISC-Lizenz), Daten des U.S. Census Bureau (gemeinfrei). Vereinfacht und gerundet.</li>
     <li>Deutschlandkarte: „Map of Germany“ aus <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> von Victor Cazanave, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>. Geändert: in absolute Koordinaten umgerechnet, gerundet und mit deutschen Namen versehen.</li>
     <li>Europakarte: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> von Mike Bostock (ISC-Lizenz), Daten von <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (gemeinfrei). Geändert: auf Europa zugeschnitten und neu projiziert. Die Krim ist als Teil der Ukraine dargestellt.</li>
+    <li>Weltkarten (<code>world.js</code>): ebenfalls world-atlas (ISC-Lizenz) mit Daten von Natural Earth (gemeinfrei). Geändert: je Kontinent zugeschnitten, neu projiziert und vereinfacht; die Krim gehört zur Ukraine, Nordzypern zu Zypern und Somaliland zu Somalia.</li>
     <li>Städte: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, über das Paket all-the-cities (MIT-Lizenz). Geändert: Auswahl der Städte ab 100.000 Einwohnern, auf die Karte umgerechnet.</li>
-    <li>Flaggen: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> von Panayiotis Lipiridis (MIT-Lizenz). Geändert: mit svgo verkleinert. Alle Flaggen im einheitlichen Format 4:3, die echten Seitenverhältnisse weichen teils ab.</li>
-    <li>Hauptstädte: eigene Zusammenstellung. Für die Niederlande zählt Amsterdam, für die Schweiz die Bundesstadt Bern.</li>
+    <li>Flaggen: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> von Panayiotis Lipiridis (MIT-Lizenz). Geändert: mit svgo verkleinert, sehr detailreiche Flaggen in kleine Bilder (WebP) umgewandelt. Alle Flaggen im einheitlichen Format 4:3, die echten Seitenverhältnisse weichen teils ab.</li>
+    <li>Länder- und Hauptstadtnamen: eigene Zusammenstellung. Für die Niederlande zählt Amsterdam, für die Schweiz die Bundesstadt Bern. Bei mehreren oder umstrittenen Hauptstädten zählen alle gängigen.</li>
     <li>Schriften: Inter (The Inter Project Authors) und Archivo (The Archivo Project Authors), <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>, Dateien von Fontsource.</li>
     <li>QR-Code-Erzeugung: qrcode-generator von Kazuhiko Arase (MIT-Lizenz). „QR Code“ ist eine eingetragene Marke der DENSO WAVE INCORPORATED.</li>
   </ul>
@@ -298,9 +302,10 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>US map: <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener">us-atlas</a> by Mike Bostock (ISC license), data from the U.S. Census Bureau (public domain). Simplified and rounded.</li>
     <li>Germany map: “Map of Germany” from <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> by Victor Cazanave, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changed: converted to absolute coordinates, rounded and given German names.</li>
     <li>Europe map: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> by Mike Bostock (ISC license), data from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Changed: cropped to Europe and reprojected. Crimea is shown as part of Ukraine.</li>
+    <li>World maps (<code>world.js</code>): also world-atlas (ISC license) with data from Natural Earth (public domain). Changed: cropped per continent, reprojected and simplified; Crimea belongs to Ukraine, Northern Cyprus to Cyprus and Somaliland to Somalia.</li>
     <li>Cities: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via the all-the-cities package (MIT license). Changed: cities with 100,000 people or more selected and projected onto the map.</li>
-    <li>Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT license). Changed: minified with svgo. All flags are shown as 4:3, some real proportions differ.</li>
-    <li>Capitals: own compilation. For the Netherlands Amsterdam counts, for Switzerland the federal city of Bern.</li>
+    <li>Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT license). Changed: minified with svgo, very detailed flags converted to small images (WebP). All flags are shown as 4:3, some real proportions differ.</li>
+    <li>Country and capital names: own compilation. For the Netherlands Amsterdam counts, for Switzerland the federal city of Bern. Where there are several or disputed capitals, all common ones count.</li>
     <li>Fonts: Inter (The Inter Project Authors) and Archivo (The Archivo Project Authors), <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>, files from Fontsource.</li>
     <li>QR code generation: qrcode-generator by Kazuhiko Arase (MIT license). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED.</li>
   </ul>
@@ -316,6 +321,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 
 <script src="data.js"></script>
 <script src="flags.js"></script>
+<script src="world.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="app.js"></script>
 </body>

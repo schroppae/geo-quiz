@@ -41,7 +41,8 @@ const CAP={
  us:{"Alabama":["Montgomery"],"Alaska":["Juneau"],"Arizona":["Phoenix"],"Arkansas":["Little Rock"],"California":["Sacramento"],"Colorado":["Denver"],"Connecticut":["Hartford"],"Delaware":["Dover"],"Florida":["Tallahassee"],"Georgia":["Atlanta"],"Hawaii":["Honolulu"],"Idaho":["Boise"],"Illinois":["Springfield"],"Indiana":["Indianapolis"],"Iowa":["Des Moines"],"Kansas":["Topeka"],"Kentucky":["Frankfort"],"Louisiana":["Baton Rouge"],"Maine":["Augusta"],"Maryland":["Annapolis"],"Massachusetts":["Boston"],"Michigan":["Lansing"],"Minnesota":["Saint Paul","Saint Paul","St. Paul","Sankt Paul"],"Mississippi":["Jackson"],"Missouri":["Jefferson City"],"Montana":["Helena"],"Nebraska":["Lincoln"],"Nevada":["Carson City"],"New Hampshire":["Concord"],"New Jersey":["Trenton"],"New Mexico":["Santa Fe"],"New York":["Albany"],"North Carolina":["Raleigh"],"North Dakota":["Bismarck"],"Ohio":["Columbus"],"Oklahoma":["Oklahoma City"],"Oregon":["Salem"],"Pennsylvania":["Harrisburg"],"Rhode Island":["Providence"],"South Carolina":["Columbia"],"South Dakota":["Pierre"],"Tennessee":["Nashville"],"Texas":["Austin"],"Utah":["Salt Lake City"],"Vermont":["Montpelier"],"Virginia":["Richmond"],"Washington":["Olympia"],"West Virginia":["Charleston"],"Wisconsin":["Madison"],"Wyoming":["Cheyenne"]},
  bl:{"Baden-Württemberg":["Stuttgart"],"Bayern":["München","Munich"],"Berlin":["Berlin"],"Brandenburg":["Potsdam"],"Bremen":["Bremen"],"Hamburg":["Hamburg"],"Hessen":["Wiesbaden"],"Niedersachsen":["Hannover","Hanover"],"Mecklenburg-Vorpommern":["Schwerin"],"Nordrhein-Westfalen":["Düsseldorf","Düsseldorf","Dusseldorf"],"Rheinland-Pfalz":["Mainz","Mainz","Mayence"],"Saarland":["Saarbrücken"],"Sachsen":["Dresden"],"Sachsen-Anhalt":["Magdeburg"],"Schleswig-Holstein":["Kiel"],"Thüringen":["Erfurt"]},
  eu:{"Albanien":["Tirana","Tirana","Tiranë"],"Andorra":["Andorra la Vella"],"Österreich":["Wien","Vienna"],"Belarus":["Minsk"],"Belgien":["Brüssel","Brussels","Bruxelles","Brussel"],"Bosnien und Herzegowina":["Sarajevo"],"Bulgarien":["Sofia","Sofia","Sofija"],"Kroatien":["Zagreb","Zagreb","Agram"],"Zypern":["Nikosia","Nicosia","Lefkosia"],"Tschechien":["Prag","Prague","Praha"],"Dänemark":["Kopenhagen","Copenhagen","København"],"Estland":["Tallinn","Tallinn","Reval"],"Finnland":["Helsinki"],"Frankreich":["Paris"],"Deutschland":["Berlin"],"Griechenland":["Athen","Athens","Athina"],"Ungarn":["Budapest"],"Island":["Reykjavík"],"Irland":["Dublin"],"Italien":["Rom","Rome","Roma"],"Kosovo":["Pristina","Pristina","Prishtina","Priština","Prishtinë"],"Lettland":["Riga"],"Liechtenstein":["Vaduz"],"Litauen":["Vilnius","Vilnius","Wilna"],"Luxemburg":["Luxemburg","Luxembourg"],"Nordmazedonien":["Skopje"],"Malta":["Valletta","Valletta","Valetta"],"Moldau":["Chișinău","Chișinău","Kischinau","Chisinau","Kischinjow"],"Monaco":["Monaco"],"Montenegro":["Podgorica"],"Niederlande":["Amsterdam"],"Norwegen":["Oslo"],"Polen":["Warschau","Warsaw","Warszawa"],"Portugal":["Lissabon","Lisbon","Lisboa"],"Rumänien":["Bukarest","Bucharest","București"],"Russland":["Moskau","Moscow","Moskva"],"San Marino":["San Marino"],"Serbien":["Belgrad","Belgrade","Beograd"],"Slowakei":["Bratislava","Bratislava","Pressburg"],"Slowenien":["Ljubljana","Ljubljana","Laibach"],"Spanien":["Madrid"],"Schweden":["Stockholm"],"Schweiz":["Bern","Bern","Berne"],"Türkei":["Ankara"],"Ukraine":["Kyjiw","Kyiv","Kiew","Kiev","Kijew"],"Vereinigtes Königreich":["London"],"Vatikanstadt":["Vatikanstadt","Vatican City","Vatikan","Vatican"]}};
-const FLAG={};for(const [s,c] of Object.entries(EU.abbr))FLAG[s]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(window.FLAGS[c.toLowerCase()]);
+const FLAG={};const flagUri=c=>{const v=window.FLAGS[c.toLowerCase()];return v.startsWith("data:")?v:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(v);};
+for(const [s,c] of Object.entries(EU.abbr))FLAG[s]=flagUri(c);
 T.us.tx.de.vlabel="Staaten";T.us.tx.en.vlabel="States";T.bl.tx.de.vlabel="Länder";T.bl.tx.en.vlabel="States";T.eu.tx.de.vlabel="Länder";T.eu.tx.en.vlabel="Countries";
 const derive=(b,k,extra,tx)=>{T[b+"_"+k]=Object.assign({},T[b],{base:b,v:k,tx},extra);};
 derive("us","cap",{cap:CAP.us},{
@@ -56,6 +57,31 @@ derive("eu","cap",{cap:CAP.eu},{
 derive("eu","flag",{flag:true},{
   de:{label:"Europa · Flaggen",vlabel:"Flaggen",title:"Die 47 Flaggen Europas",intro:"Rot-weiß-rot oder rot-weiß-rot? Erkennst du alle Flaggen?",ph:"Land eintippen …",noun:"Länder",hint:"",credit:"Flaggen: flag-icons (MIT-Lizenz), alle im Format 4:3. Kartendaten: Natural Earth über world-atlas."},
   en:{label:"Europe · Flags",vlabel:"Flags",title:"The 47 flags of Europe",intro:"Red-white-red or red-white-red? Can you tell every flag?",ph:"Type a country …",noun:"countries",hint:"",credit:"Flags: flag-icons (MIT license), all shown as 4:3. Map data: Natural Earth via world-atlas."}});
+// ---------- world by continent ----------
+const WD=window.WORLD;
+for(const [k,v] of Object.entries(WD.names))ENN[k]=v[0];
+const WAL=Object.assign({},EUAL,WD.names),WCAP=Object.assign({},WD.cap,CAP.eu);
+const CONT={af:["Afrika","Africa"],as:["Asien","Asia"],na:["Nord- und Mittelamerika","North and Central America"],sa:["Südamerika","South America"],oc:["Ozeanien","Oceania"],all:["die ganze Welt","the whole world"]};
+const CONTB={af:["Afrika","Africa"],as:["Asien","Asia"],na:["Nordamerika","North America"],sa:["Südamerika","South America"],oc:["Ozeanien","Oceania"],all:["Alle","All"]};
+const WNOTE={as:["Russland und die Türkei zählen zu Europa, Georgien, Armenien, Aserbaidschan und Kasachstan zu Asien. ","Russia and Turkey count as Europe, Georgia, Armenia, Azerbaijan and Kazakhstan as Asia. "],
+  na:["Mittelamerika und die Karibik gehören dazu. Grönland gehört zu Dänemark und zählt nicht mit. ","Central America and the Caribbean are included. Greenland belongs to Denmark and does not count. "],
+  all:["Gezählt werden die 193 UN-Mitglieder, der Vatikan und das Kosovo. ","Counted are the 193 UN members, Vatican City and Kosovo. "]};
+for(const [c,[cd,ce]] of Object.entries(CONT)){const m=WD.maps[c],k="w_"+c,items=Object.keys(m.abbr).sort(byName),N=items.length;
+  for(const [s,code] of Object.entries(m.abbr))FLAG[s]=FLAG[s]||flagUri(code);
+  const all=c==="all",nt=WNOTE[c]||["",""];
+  const crd=[`Kartendaten: Natural Earth über world-atlas, Grenzen vereinfacht. ${nt[0]}Kleine Länder sind als Punkte eingezeichnet.`,`Map data: Natural Earth via world-atlas, borders simplified. ${nt[1]}Small countries are shown as dots.`];
+  const ttl=(de,en)=>[all?`Alle ${N} ${de} der Welt`:`${cd}: alle ${N} ${de}`,all?`All ${N} ${en} of the world`:`${ce}: all ${N} ${en}`];
+  const lab=[`Welt · ${CONTB[c][0]}`,`World · ${CONTB[c][1]}`];
+  const t1=ttl("Länder","countries"),t2=ttl("Hauptstädte","capitals"),t3=ttl("Flaggen","flags");
+  T[k]={kind:"shape",group:"world",cont:c,shapes:m.shapes,dots:m.dots,bg:m.bg,items,vb:m.vb,regions:m.regions,abbr:m.abbr,alias:WAL,
+    tx:{de:{label:lab[0],vlabel:"Länder",title:t1[0],intro:all?"Einmal um die Welt.":`Wie gut kennst du ${cd}?`,ph:"Land eintippen …",noun:"Länder",q:"Welches Land ist das?",hint:"Tippfehler zählen, englische Namen auch.",credit:crd[0]},
+        en:{label:lab[1],vlabel:"Countries",title:t1[1],intro:all?"Once around the world.":`How well do you know ${ce}?`,ph:"Type a country …",noun:"countries",q:"Which country is this?",hint:"Typos count, and so do German names.",credit:crd[1]}}};
+  derive(k,"cap",{cap:WCAP},{
+    de:{label:lab[0]+" · Hauptstädte",vlabel:"Hauptstädte",title:t2[0],intro:all?"Von Abuja bis Wellington.":`Kennst du alle Hauptstädte in ${cd}?`,ph:"Hauptstadt eintippen …",noun:"Hauptstädte",hint:"Jede gefundene Hauptstadt färbt ihr Land grün. Tippfehler zählen, englische und örtliche Namen auch.",credit:crd[0]+" Bei Ländern mit mehreren Hauptstädten zählen alle, etwa Pretoria, Kapstadt und Bloemfontein. Für Israel zählt Jerusalem und auch Tel Aviv."},
+    en:{label:lab[1]+" · Capitals",vlabel:"Capitals",title:t2[1],intro:all?"From Abuja to Wellington.":`Do you know every capital in ${ce}?`,ph:"Type a capital …",noun:"capitals",hint:"Each capital you find turns its country green. Typos count, and so do German and local names.",credit:crd[1]+" Where a country has several capitals, all count, e.g. Pretoria, Cape Town and Bloemfontein. For Israel both Jerusalem and Tel Aviv count."}});
+  derive(k,"flag",{flag:true},{
+    de:{label:lab[0]+" · Flaggen",vlabel:"Flaggen",title:t3[0],intro:"Erkennst du sie alle?",ph:"Land eintippen …",noun:"Länder",hint:"",credit:"Flaggen: flag-icons (MIT-Lizenz), alle im Format 4:3. "+crd[0]},
+    en:{label:lab[1]+" · Flags",vlabel:"Flags",title:t3[1],intro:"Can you tell them all?",ph:"Type a country …",noun:"countries",hint:"",credit:"Flags: flag-icons (MIT license), all shown as 4:3. "+crd[1]}});}
 const S={
   de:{sub:"Such dir eine Spielvariante aus.",m1:"Eintippen",m2:"Karte beschriften",zoomtip:"Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.",name:"Dein Name",nameph:"für die Scorecard",sh1:"Link teilen",sh2:"QR-Code zeigen",quit:"Beenden",
       tipfast:"Tipp: Richtig erkannte Namen werden sofort übernommen.",solve:"Auflösen",holdimg:"Bild gedrückt halten, um es zu speichern oder zu teilen.",copyres:"Ergebnis als Text kopieren",again:"Nochmal",home:"Zur Auswahl",shareapp:"App teilen",
@@ -138,7 +164,7 @@ function match(input,live){
 function drawMap(svg,tp,cls){
   let h="";
   const dots=tp.dots||{};
-  h=`<g class="bgs${tp.kind==="shape"?" dim":""}">${(tp.bg||[]).concat(Object.keys(dots).map(s=>tp.shapes[s])).map(d=>`<path class="bg" d="${d}"/>`).join("")}</g>`;
+  h=`<g class="bgs${tp.kind==="shape"?" dim":""}">${(tp.bg||[]).concat(Object.keys(dots).map(s=>tp.shapes[s]||"")).map(d=>`<path class="bg" d="${d}"/>`).join("")}</g>`;
   if(tp.kind==="shape")h+=tp.items.filter(s=>!dots[s]).map(s=>`<path class="${cls}" data-s="${s}" d="${tp.shapes[s]}"/>`).join("")+
     Object.entries(dots).map(([s,[x,y]])=>`<circle class="${cls} pt" data-s="${s}" cx="${x}" cy="${y}" r="5"/>`).join("");
   else h+=
@@ -228,9 +254,15 @@ $("cno").onclick=()=>$("confirm").classList.remove("on");
 $("cyes").onclick=()=>{$("confirm").classList.remove("on");quitFn&&quitFn();};
 
 // ---------- start screen ----------
-function topicButtons(){$("topics").innerHTML=Object.entries(T).filter(([k,t])=>!t.base).map(([k,t])=>`<button data-t="${k}" role="radio">${t.tx[lang].label}</button>`).join("");}
+function topicButtons(){const b=Object.entries(T).filter(([k,t])=>!t.base&&!t.group).map(([k,t])=>`<button data-t="${k}" role="radio">${t.tx[lang].label}</button>`);
+  b.splice(3,0,`<button data-t="w_${T["w_"+store.get("wcont","")]?store.get("wcont",""):"af"}" data-g="world" role="radio">${lang==="en"?"World":"Welt"}</button>`);
+  $("topics").innerHTML=b.join("");}
 function setTopic(k){topic=T[k]?k:"us";TP=T[topic];Object.assign(TP,TP.tx[lang]);store.set("topic",topic);
-  for(const b of $("topics").children){const on=b.dataset.t===bt();b.classList.toggle("on",on);b.setAttribute("aria-checked",on);}
+  if(TP.group)store.set("wcont",TP.cont);
+  for(const b of $("topics").children){const on=b.dataset.g?!!TP.group:b.dataset.t===bt();b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
+    if(b.dataset.g&&TP.group)b.dataset.t=bt();}
+  $("conts").hidden=!TP.group;
+  if(TP.group)$("conts").innerHTML=Object.keys(CONT).map(c=>{const k="w_"+c+(TP.v?"_"+TP.v:"");return `<button data-t="${k}" role="radio" aria-checked="${TP.cont===c}" class="${TP.cont===c?"on":""}">${CONTB[c][lang==="en"?1:0]}</button>`;}).join("");
   const vs=Object.entries(T).filter(([k,t])=>k===bt()||t.base===bt());
   $("variants").hidden=vs.length<2;
   $("variants").innerHTML=vs.map(([k,t])=>`<button data-t="${k}" role="radio" aria-checked="${k===topic}" class="${k===topic?"on":""}">${t.tx[lang].vlabel}</button>`).join("");
@@ -244,6 +276,7 @@ function setTopic(k){topic=T[k]?k:"us";TP=T[topic];Object.assign(TP,TP.tx[lang])
   buildKeys();renderBest();}
 $("topics").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(TP.v&&T[k+"_"+TP.v]?k+"_"+TP.v:k);});
 $("variants").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(k);});
+$("conts").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(k);});
 
 // ---------- variant 1: type ----------
 const m1=makeMap($("g1map"),null);
