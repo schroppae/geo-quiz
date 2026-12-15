@@ -111,6 +111,16 @@ for(const [k,D,cfg] of [["at",ATD,{de:["Österreich","Bundesländer","Alle 9 Bun
   const ct=l=>{const x=cfg[l];return {label:x[0]+" · "+x[8],vlabel:x[8],title:x[9],intro:x[10],ph:l==="en"?"Type a capital …":"Hauptstadt eintippen …",noun:l==="en"?"capitals":x[8],
     hint:l==="en"?"Each capital you find turns its area green. Typos count, and so do local names.":"Jede gefundene Hauptstadt färbt ihr Gebiet grün. Tippfehler zählen, örtliche Namen auch.",credit:crd[l==="en"?1:0]+(k==="ch"?(l==="en"?" For Appenzell Ausserrhoden Herisau counts, Trogen too.":" Für Appenzell Ausserrhoden zählt Herisau, Trogen auch."):"")};};
   derive(k,"cap",{cap},{de:ct("de"),en:ct("en")});}
+// ---------- license plates ----------
+const KZ={};for(const [c,p,k,st,acc] of window.KFZ.list)KZ[c]={p,k,st,acc};
+const kzName=c=>KZ[c].p+(KZ[c].k?` (${KZ[c].k})`:"");
+{const crd=["Kennzeichen: openpotato/kfz-kennzeichen nach der Liste des Kraftfahrt-Bundesamts, Lizenz ODbL. Gezählt wird der Ort, für den das Kürzel steht, oder der heutige Kreis.","Plates: openpotato/kfz-kennzeichen based on the Federal Motor Transport Authority list, ODbL license. The place the code stands for counts, and so does today’s district."];
+ T.kfz={plate:true,kind:"plate",pool:window.KFZ.big,items:window.KFZ.big.slice(0,20),mapT:T.bl,vb:T.bl.vb,regions:[],alias:{},abbr:{},
+  tx:{de:{label:"Kfz-Kennzeichen",vlabel:"Großstädte",title:"Kfz-Kennzeichen der Großstädte",intro:"Wofür steht HH, wofür GÜ? 20 Kennzeichen pro Runde.",ph:"Stadt oder Kreis …",noun:"Kennzeichen",hint:"",credit:crd[0]},
+      en:{label:"German number plates",vlabel:"Big cities",title:"Number plates of German big cities",intro:"What does HH stand for, what GÜ? 20 plates per round.",ph:"City or district …",noun:"plates",hint:"",credit:crd[1]}}};
+ derive("kfz","all",{pool:window.KFZ.list.map(x=>x[0])},{
+  de:{label:"Kfz-Kennzeichen · alle",vlabel:"Alle 717",title:"Alle 717 Kfz-Kennzeichen",intro:"Von A wie Augsburg bis ZZ wie Zeitz, Altkennzeichen inklusive. 20 zufällige pro Runde.",ph:"Stadt oder Kreis …",noun:"Kennzeichen",hint:"",credit:crd[0]},
+  en:{label:"Number plates · all",vlabel:"All 717",title:"All 717 German number plates",intro:"From A for Augsburg to ZZ for Zeitz, old codes included. 20 random ones per round.",ph:"City or district …",noun:"plates",hint:"",credit:crd[1]}});}
 const S={
   de:{sub:"Such dir eine Spielvariante aus.",m1:"Eintippen",m2:"Karte beschriften",zoomtip:"Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.",name:"Dein Name",nameph:"für die Scorecard",sh1:"Link teilen",sh2:"QR-Code zeigen",quit:"Beenden",
       tipfast:"Tipp: Richtig erkannte Namen werden sofort übernommen.",solve:"Auflösen",holdimg:"Bild gedrückt halten, um es zu speichern oder zu teilen.",copyres:"Ergebnis als Text kopieren",again:"Nochmal",home:"Zur Auswahl",shareapp:"App teilen",
@@ -129,7 +139,9 @@ const S={
       right:"Richtig ✓",wrong3:(t,a)=>`Das war ${t}. Richtig: ${a} (orange markiert).`,miss3:(a,t)=>`${a}: ${t} angetippt`,skip:"Weiß nicht",
       fwrong:(v,s)=>`„${v}“ stimmt nicht, das war ${s}.`,fskip:s=>`Das war ${s}.`,fmiss:(s,t)=>t?`${s} (du: ${t})`:`${s} (übersprungen)`,wrongs:n=>`Falsch oder übersprungen (${n}): `,
       mixc:(s,g,r)=>`${s}: ${g} statt ${r}`,mixf:(s,g)=>`${s}: Flagge von ${g}`,lg3:["richtig","falsch"],sub3:t=>`richtig in ${t}`,
-      th_auto:"◐ Auto",th_light:"☀ Hell",th_dark:"☾ Dunkel",thlab:"Farbschema",vibon:"Vibration: an",viboff:"Vibration: aus"},
+      th_auto:"◐ Auto",th_light:"☀ Hell",th_dark:"☾ Dunkel",thlab:"Farbschema",vibon:"Vibration: an",viboff:"Vibration: aus",
+      m1k:"Ein Kennzeichen wird gezeigt, du tippst die Stadt oder den Kreis ein. Ein Versuch pro Kennzeichen.",m2k:"Auswählen",m2kt:"Ein Kennzeichen wird gezeigt, du wählst aus vier Orten den richtigen.",m3kt:"Ein Kennzeichen wird gezeigt, du tippst sein Bundesland auf der Karte an.",
+      kwhat:"Wofür steht",kwhere:"Welches Bundesland?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Leider nein: ${c} = ${n}`,kwrong3:(c,n,st)=>`Leider nein: ${c} = ${n}, liegt in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (du: ${x})`:`${c} = ${n}`},
   en:{sub:"Pick a way to play.",m1:"Type them",m2:"Label the map",zoomtip:"Zoom with two fingers or the buttons on the map.",name:"Your name",nameph:"for the scorecard",sh1:"Share link",sh2:"Show QR code",quit:"Quit",
       tipfast:"Tip: names that match exactly are taken right away.",solve:"Reveal",holdimg:"Press and hold the image to save or share it.",copyres:"Copy result as text",again:"Play again",home:"Back to menu",shareapp:"Share app",
       back:"Back",filter:"Filter list …",clear:"Remove answer",shtitle:"Share Geo Quiz",copylink:"Copy link",close:"Close",cq:"End the game?",cqt:"Your result so far will be scored.",cont:"Keep playing",
@@ -147,7 +159,9 @@ const S={
       right:"Correct ✓",wrong3:(t,a)=>`That was ${t}. Correct: ${a} (marked orange).`,miss3:(a,t)=>`${a}: tapped ${t}`,skip:"Don’t know",
       fwrong:(v,s)=>`“${v}” is wrong, that was ${s}.`,fskip:s=>`That was ${s}.`,fmiss:(s,t)=>t?`${s} (you: ${t})`:`${s} (skipped)`,wrongs:n=>`Wrong or skipped (${n}): `,
       mixc:(s,g,r)=>`${s}: ${g} instead of ${r}`,mixf:(s,g)=>`${s}: flag of ${g}`,lg3:["correct","wrong"],sub3:t=>`correct in ${t}`,
-      th_auto:"◐ Auto",th_light:"☀ Light",th_dark:"☾ Dark",thlab:"Color scheme",vibon:"Vibration: on",viboff:"Vibration: off"}};
+      th_auto:"◐ Auto",th_light:"☀ Light",th_dark:"☾ Dark",thlab:"Color scheme",vibon:"Vibration: on",viboff:"Vibration: off",
+      m1k:"A plate is shown and you type the city or district. One try per plate.",m2k:"Pick one",m2kt:"A plate is shown and you pick the right place out of four.",m3kt:"A plate is shown and you tap its state on the map.",
+      kwhat:"What is",kwhere:"Which state?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Not quite: ${c} = ${n}`,kwrong3:(c,n,st)=>`Not quite: ${c} = ${n}, in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (you: ${x})`:`${c} = ${n}`}};
 let lang=null;const L=k=>S[lang][k];
 const nmS=s=>lang==="en"&&ENN[s]||s; // Name des Gebiets
 const capN=s=>{const c=TP.cap[s];return lang==="en"&&c[1]||c[0];};
@@ -156,6 +170,7 @@ const nmL=s=>TP.cap&&capN(s)!==nmS(s)?`${capN(s)} (${nmS(s)})`:nm(s);
 const bt=()=>TP.base||topic;
 const rl=r=>r.label.split("|")[lang==="en"?1:0];
 let topic="us",TP=T.us;
+const mName=m=>TP.plate&&m===2?L("m2k"):L("m"+m);
 
 // ---------- name matching ----------
 const norm = s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");
@@ -296,12 +311,13 @@ function setTopic(k){topic=T[k]?k:"us";TP=T[topic];Object.assign(TP,TP.tx[lang])
   $("variants").hidden=vs.length<2;
   $("variants").innerHTML=vs.map(([k,t])=>`<button data-t="${k}" role="radio" aria-checked="${k===topic}" class="${k===topic?"on":""}">${t.tx[lang].vlabel}</button>`).join("");
   $("stitle").textContent=TP.title;$("sintro").textContent=TP.intro+" "+L("sub");
-  $("m1t").textContent=TP.flag?L("m1f"):L("m1t")(TP.noun,TP.hint);
-  $("m2t").textContent=TP.flag?L("m2f"):TP.cap?L("m2c"):L("m2t")(TP.kind==="point");
-  $("m3t").textContent=TP.flag?L("m3f"):TP.cap?L("m3c"):L("m3t");
+  $("m1t").textContent=TP.plate?L("m1k"):TP.flag?L("m1f"):L("m1t")(TP.noun,TP.hint);
+  $("m2t").textContent=TP.plate?L("m2kt"):TP.flag?L("m2f"):TP.cap?L("m2c"):L("m2t")(TP.kind==="point");
+  $("m3t").textContent=TP.plate?L("m3kt"):TP.flag?L("m3f"):TP.cap?L("m3c"):L("m3t");
+  $("m2").querySelector("b").textContent=mName(2);
   $("credit").textContent=TP.credit;
-  const sm=$("startmap");sm.setAttribute("viewBox",TP.vb.join(" "));drawMap(sm,TP,"");
-  sm.classList.toggle("tall",TP.vb[3]>TP.vb[2]*.9);sm.classList.toggle("dimbg",TP.kind==="shape");
+  const MT=TP.mapT||TP,sm=$("startmap");sm.setAttribute("viewBox",MT.vb.join(" "));drawMap(sm,MT,"");
+  sm.classList.toggle("tall",MT.vb[3]>MT.vb[2]*.9);sm.classList.toggle("dimbg",MT.kind==="shape");
   buildKeys();renderBest();}
 $("topics").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(TP.v&&T[k+"_"+TP.v]?k+"_"+TP.v:k);});
 $("variants").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(k);});
@@ -405,16 +421,49 @@ function g3end(){clearInterval(timer);const t=secs();
   const miss=Object.entries(bad3).map(([s,x])=>L("miss3")(TP.flag?L("flagn")(nmS(s)):TP.cap?nmL(s):nm(s),nmS(x)));
   finish({mode:3,n:ok3.size,t,done:ok3.size+miss.length,miss,colors:Object.fromEntries(TP.items.map(s=>[s,ok3.has(s)?"ok":s in bad3?"miss":"none"]))});}
 
+// ---------- license plate game (modes 1-3) ----------
+const mk=makeMap($("gkmap"),kTap);
+let kq=[],ki=0,kok=new Set(),kbad={},klock=false,kmode=0;
+function kStart(m){mode=4;kmode=m;TP.items=shuffle([...TP.pool]).slice(0,20);kq=TP.items;ki=0;kok=new Set();kbad={};klock=false;
+  $("gkN").textContent=kq.length;$("gkn").textContent=0;$("gkt").textContent="0:00";$("gkfb").className="fb info";$("gkfb").textContent="";
+  $("gkform").hidden=m!==1;$("gkopts").hidden=m!==2;$("gkmap").hidden=m!==3;$("gklab").textContent=L(m===3?"kwhere":"kwhat");$("gkin").placeholder=TP.ph;
+  $("gk").classList.toggle("withmap",m===3);show("gk");if(m===3){mk.load(T.bl);mk.labels({});mk.reset();}
+  startTimer("gkt");quitFn=kEnd;kAsk();if(m===1)setTimeout(()=>$("gkin").focus(),50);}
+function kAsk(){const c=kq[ki];$("gkplate").textContent=c;$("gkk").textContent=`${ki+1}/${kq.length}`;$("gkin").value="";
+  if(kmode===2){const opts=[c],used=new Set([KZ[c].p]);const all=Object.keys(KZ);
+    while(opts.length<4){const o=all[Math.floor(Math.random()*all.length)];if(!used.has(KZ[o].p)){used.add(KZ[o].p);opts.push(o);}}
+    $("gkopts").innerHTML=shuffle(opts).map(o=>`<button data-k="${o}">${KZ[o].p}</button>`).join("");}}
+function kNext(d){klock=true;setTimeout(()=>{if(mode!==4)return;klock=false;ki++;if(ki>=kq.length)kEnd();else kAsk();},d);}
+function kRight(c){kok.add(c);$("gkn").textContent=kok.size;vib();$("gkfb").className="fb ok";$("gkfb").textContent=L("kright")(c,kzName(c));}
+function kWrong(c,x){kbad[c]=x;$("gkfb").className="fb bad";$("gkfb").textContent=L("kwrong")(c,kzName(c));}
+function kCheck(v,c,live){const q=norm(v);if(!q)return false;const keys=[KZ[c].p,...KZ[c].acc].map(norm);if(keys.includes(q))return true;if(live)return false;
+  const tol=q.length<=4?0:q.length<=6?1:q.length<=10?2:3;return keys.some(k=>dist(q,k)<=tol);}
+$("gkin").addEventListener("input",()=>{if(mode!==4||kmode!==1||klock)return;const c=kq[ki];if(kCheck($("gkin").value,c,true)){kRight(c);kNext(0);}});
+$("gkform").addEventListener("submit",e=>{e.preventDefault();if(mode!==4||klock)return;const c=kq[ki],v=$("gkin").value.trim();if(!v)return;
+  if(kCheck(v,c))kRight(c);else kWrong(c,v);kNext(0);$("gkin").focus();});
+$("gkskip").onclick=()=>{if(mode!==4||klock)return;kWrong(kq[ki],null);kNext(0);$("gkin").focus();};
+$("gkopts").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b||mode!==4||klock)return;const c=kq[ki];
+  for(const o of $("gkopts").children)o.classList.add(o.dataset.k===c?"right":o===b?"wrong":"off");
+  if(b.dataset.k===c){kRight(c);kNext(600);}else{kWrong(c,KZ[b.dataset.k].p);kNext(1600);}});
+function kTap(st){if(mode!==4||kmode!==3||klock)return;const c=kq[ki],want=KZ[c].st,pt=mk.paths[st],pw=mk.paths[want];
+  if(st===want){kRight(c);pt.classList.add("found");mk.labels({[st]:c});setTimeout(()=>{pt.classList.remove("found");mk.labels({});},600);kNext(600);return;}
+  kbad[c]=nmS(st);pt.classList.add("wrong");pw.classList.add("show");mk.labels({[want]:nmS(want)});
+  $("gkfb").className="fb bad";$("gkfb").textContent=L("kwrong3")(c,kzName(c),nmS(want));
+  setTimeout(()=>{pt.classList.remove("wrong");pw.classList.remove("show");mk.labels({});},1800);kNext(1800);}
+function kEnd(){clearInterval(timer);const t=secs();
+  const miss=Object.entries(kbad).map(([c,x])=>L("kmiss")(c,kzName(c),x));
+  finish({mode:kmode,plate:true,n:kok.size,t,done:kok.size+miss.length,miss,colors:{},codes:kq.map(c=>[c,kok.has(c)?"ok":c in kbad?"miss":"none"])});}
+
 // ---------- result / scorecard ----------
 let last=null;
 function finish(r){mode=0;last=r;const name=$("pname").value.trim(),N=TP.items.length;
   const key=bestKey(r.mode),b=store.get(key,null);const better=!b||r.n>b.n||(r.n===b.n&&r.t<b.t);
   const record=better&&(r.mode===1||r.done===N);if(record)store.set(key,{n:r.n,t:r.t});renderBest();
-  const modeTxt=TP.label+" · "+L("m"+r.mode);
+  const modeTxt=TP.label+" · "+mName(r.mode);
   $("rtitle").textContent=r.n===N?L("perfect")(N):r.n>=N*.8?L("great"):r.n>=N/2?L("good"):L("result");
-  const sub=r.mode===1&&!TP.flag?L("sub1")(TP.noun,fmt(r.t)):r.mode===2?L("sub2")(fmt(r.t)):L("sub3")(fmt(r.t));
+  const sub=r.mode===1&&!TP.flag&&!TP.plate?L("sub1")(TP.noun,fmt(r.t)):r.mode===2?L("sub2")(fmt(r.t)):L("sub3")(fmt(r.t));
   $("rtext").textContent=`Geo-Quiz: ${modeTxt}${name?" · "+name:""}\n${r.n}/${N} ${sub}${record&&b?"\n"+L("record"):""}`;
-  $("rmissed").textContent=r.mode===1?(r.miss.length?(TP.flag?L("wrongs")(r.miss.length):L("missing"))+r.miss.join(", "):""):
+  $("rmissed").textContent=r.plate?(r.miss.length?L("wrongs")(r.miss.length)+r.miss.join(" · "):L("nomix")):r.mode===1?(r.miss.length?(TP.flag?L("wrongs")(r.miss.length):L("missing"))+r.miss.join(", "):""):
     r.mode===3?(r.miss.length?L("mixes")(r.miss.length)+r.miss.join(" · ")+".":L("nomix")):
     [r.mix.length?L("mixes")(r.mix.length)+r.mix.join(" · ")+".":L("nomix"),r.open.length?L("open")+r.open.join(", "):""].filter(Boolean).join("\n\n");
   $("rimg").src=card(r,name,modeTxt,sub,N);show("res");}
@@ -422,15 +471,22 @@ function card(r,name,modeTxt,sub,N){
   const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   x.fillStyle="#1f4ed8";x.fillRect(0,0,W,H);
   x.fillStyle="#fff";x.font="800 64px Archivo, Inter, sans-serif";x.fillText("Geo-Quiz",64,120);
-  const tall=TP.vb[3]>TP.vb[2];
+  const tall=!r.plate&&TP.vb[3]>TP.vb[2];
   x.font="600 34px Inter, sans-serif";x.globalAlpha=.85;
   const ml=tall?modeTxt.split(" · "):[modeTxt];ml.forEach((t,i)=>x.fillText(t,64,176+i*44));
   if(name){x.font="600 30px Inter, sans-serif";x.fillText(name,64,176+ml.length*44+2);}x.globalAlpha=1;
   x.font="800 200px Archivo, Inter, sans-serif";x.fillText(String(r.n),56,440);
   const nw=x.measureText(String(r.n)).width;x.font="800 80px Archivo, Inter, sans-serif";x.globalAlpha=.7;x.fillText("/"+N,72+nw,440);x.globalAlpha=1;
   x.font="600 34px Inter, sans-serif";x.fillText(sub,64,496);
-  // map box: below on wide maps, right side on tall maps
   let box=[48,510,984,520];
+  if(r.plate){x.fillStyle="#fff";roundRect(x,...box,28);x.fill();
+    const cols=4,pw=212,ph=74,gx=(box[2]-cols*pw)/(cols+1),rows=Math.ceil(r.codes.length/cols),gy=(box[3]-rows*ph)/(rows+1);
+    r.codes.forEach(([c,st],i)=>{const px=box[0]+gx+(i%cols)*(pw+gx),py=box[1]+gy+Math.floor(i/cols)*(ph+gy);
+      x.fillStyle={ok:"#17a05d",miss:"#e5483b",none:"#c4cad6"}[st];roundRect(x,px-5,py-5,pw+10,ph+10,14);x.fill();
+      x.fillStyle="#fff";roundRect(x,px,py,pw,ph,9);x.fill();x.fillStyle="#1f4ed8";x.fillRect(px,py,30,ph);
+      x.fillStyle="#141821";x.font="800 44px Archivo, Inter, sans-serif";x.textAlign="center";x.fillText(c,px+30+(pw-30)/2,py+ph/2+16);x.textAlign="left";});
+  }else{
+  // map box: below on wide maps, right side on tall maps
   if(tall){const bw=476,bh=(bw-48)/TP.vb[2]*TP.vb[3]+48;box=[W-56-bw,(H-bh)/2,bw,bh];}
   x.fillStyle="#fff";roundRect(x,...box,28);x.fill();
   const [VX,VY,VW,VH]=TP.vb,s=Math.min((box[2]-48)/VW,(box[3]-48)/VH);
@@ -445,17 +501,17 @@ function card(r,name,modeTxt,sub,N){
       for(const [lx,ly,fs,t] of r.lbl){if(!fs)continue;x.font=`700 ${Math.min(bt()==="bl"?26:["at","ch"].includes(bt())?20:16,fs*1.5)}px Inter, sans-serif`;x.fillText(t,lx,ly);}x.textAlign="left";x.textBaseline="alphabetic";}}
   else{const rr=(N>40?4.5:6)/s*1.8;x.strokeStyle="#fff";x.lineWidth=1.5/s;
     for(const st of TP.items){x.beginPath();x.arc(CITY[st][0],CITY[st][1],rr,0,7);x.fillStyle=col[r.colors[st]];x.fill();x.stroke();}}
-  x.restore();
+  x.restore();}
   x.font="400 24px Inter, sans-serif";x.fillStyle="#ffffffcc";
   x.fillText(new Date().toLocaleDateString(lang==="en"?"en-GB":"de-DE"),64,1040);
-  const l1=L(r.mode===1&&!TP.flag?"lg1":"lg3"),l2=L("lg2"),lg=r.mode!==2?[["#17a05d",l1[0]],["#e5483b",l1[1]]]:[["#17a05d",l2[0]],["#e5483b",l2[1]],["#c4cad6",l2[2]]];
+  const l1=L(r.mode===1&&!TP.flag&&!TP.plate?"lg1":"lg3"),l2=L("lg2"),lg=r.mode!==2||r.plate?[["#17a05d",l1[0]],["#e5483b",l1[1]]]:[["#17a05d",l2[0]],["#e5483b",l2[1]],["#c4cad6",l2[2]]];
   if(tall){let ly=580;for(const [cc,t] of lg){x.fillStyle=cc;x.fillRect(64,ly-18,22,22);x.fillStyle="#ffffffcc";x.fillText(t,98,ly);ly+=40;}}
   else{let lx=W-64;x.textAlign="right";for(const [cc,t] of [...lg].reverse()){x.fillText(t,lx,1062);lx-=x.measureText(t).width+12;x.fillStyle=cc;x.fillRect(lx-20,1044,20,20);x.fillStyle="#ffffffcc";lx-=40;}x.textAlign="left";}
   return c.toDataURL("image/png");}
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
 $("rcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("rtext").textContent);$("rcopy").textContent=L("copied");}
   catch(e){$("rcopy").textContent=L("copyfail");}setTimeout(()=>$("rcopy").textContent=L("copyres"),2500);};
-$("ragain").onclick=()=>last&&[null,g1start,g2start,g3start][last.mode]();
+$("ragain").onclick=()=>last&&(last.plate?kStart(last.mode):[null,g1start,g2start,g3start][last.mode]());
 $("rhome").onclick=()=>show("start");
 // ---------- share the app ----------
 let TOP=true;try{TOP=window.top===window.self}catch(e){TOP=false}
@@ -481,7 +537,7 @@ $("shclose").onclick=()=>$("share").classList.remove("on");
 $("share").addEventListener("click",e=>{if(e.target.id==="share")$("share").classList.remove("on");});
 $("shcopy").onclick=async()=>{try{await navigator.clipboard.writeText(APP);$("shcopy").textContent=L("copied");}
   catch(e){$("shcopy").textContent=L("linkfail");}setTimeout(()=>$("shcopy").textContent=L("copylink"),2500);};
-$("m1").onclick=g1start;$("m2").onclick=g2start;$("m3").onclick=g3start;
+$("m1").onclick=()=>TP.plate?kStart(1):g1start();$("m2").onclick=()=>TP.plate?kStart(2):g2start();$("m3").onclick=()=>TP.plate?kStart(3):g3start();
 // ---------- theme and vibration ----------
 function applyTheme(){const t=store.get("theme","auto");if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
   $("themeb").textContent=L("th_"+t);}

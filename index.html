@@ -59,6 +59,15 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .pklist.flags button.pri{outline:3px solid var(--blue);outline-offset:-1px}
 .pklist.flags img{width:100%;height:auto;aspect-ratio:4/3;display:block;border-radius:3px;box-shadow:0 0 0 1px #0002}
 .lbls image{pointer-events:none}
+#gk [hidden]{display:none!important}
+#gk.withmap.on{height:100vh;height:100dvh;min-height:0}
+#gk .mapbox{flex:1;min-height:200px}
+.plate{display:inline-flex;align-items:stretch;border:3px solid #141821;border-radius:9px;background:#fff;color:#141821;overflow:hidden;font:800 clamp(30px,9vw,44px)/1 Archivo,Inter,sans-serif}
+.plate .eu{background:#1f4ed8;color:#fff;font:700 14px Inter,sans-serif;padding:4px 7px;display:flex;align-items:flex-end}
+.plate .code{padding:8px 18px;letter-spacing:.04em;min-width:3ch;text-align:center}
+.kopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.kopts button{min-height:56px;font-size:17px}
+.kopts button.right{background:var(--ok);color:#fff}.kopts button.wrong{background:var(--bad);color:#fff}.kopts button.off{opacity:.5}
 #start .hero{padding-top:max(28px,env(safe-area-inset-top))}
 #start h1{font-size:clamp(36px,9vw,52px)}
 #start p{opacity:.9;max-width:34em}
@@ -237,6 +246,23 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
   <div class="mapbox" id="g3map"></div>
 </section>
 
+<section id="gk" class="screen">
+  <div class="bar">
+    <div class="row">
+      <button class="ghost" data-quit data-i="quit">Beenden</button>
+      <div class="stat"><b id="gkn">0</b> / <span id="gkN">20</span> · <span id="gkt">0:00</span></div>
+    </div>
+    <div class="ask"><span class="lab" id="gklab">Wofür steht</span><span class="plate"><span class="eu">D</span><span class="code" id="gkplate"></span></span><span class="lab" id="gkk"></span></div>
+    <div class="fb" id="gkfb"></div>
+  </div>
+  <form class="inrow" id="gkform" autocomplete="off">
+    <input id="gkin" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" data-ia="inp">
+    <button class="pri" type="submit">OK</button><button class="ghost" type="button" id="gkskip" data-i="skip">Weiß nicht</button>
+  </form>
+  <div class="kopts" id="gkopts"></div>
+  <div class="mapbox" id="gkmap"></div>
+</section>
+
 <section id="res" class="screen">
   <div class="wrap pad">
     <h2 id="rtitle">Geschafft</h2>
@@ -285,6 +311,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>Europakarte: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> von Mike Bostock (ISC-Lizenz), Daten von <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (gemeinfrei). Geändert: auf Europa zugeschnitten und neu projiziert. Die Krim ist als Teil der Ukraine dargestellt.</li>
     <li>Weltkarten (<code>world.js</code>): ebenfalls world-atlas (ISC-Lizenz) mit Daten von Natural Earth (gemeinfrei). Geändert: je Kontinent zugeschnitten, neu projiziert und vereinfacht; die Krim gehört zur Ukraine, Nordzypern zu Zypern und Somaliland zu Somalia.</li>
     <li>Karten Österreich und Schweiz (<code>dach.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> Admin-1 (gemeinfrei). Geändert: zugeschnitten, projiziert und vereinfacht.</li>
+    <li>Kfz-Kennzeichen (<code>kfz.js</code>): <a href="https://github.com/openpotato/kfz-kennzeichen" target="_blank" rel="noopener">openpotato/kfz-kennzeichen</a>, Lizenz <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>; Quelle dort: Kraftfahrt-Bundesamt. Geändert: Namen vereinheitlicht, gültige Antworten ergänzt. Die Datei <code>kfz.js</code> steht ebenfalls unter der ODbL 1.0.</li>
     <li>Städte: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, über das Paket all-the-cities (MIT-Lizenz). Geändert: Auswahl der Städte ab 100.000 Einwohnern, auf die Karte umgerechnet.</li>
     <li>Flaggen: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> von Panayiotis Lipiridis (MIT-Lizenz). Geändert: mit svgo verkleinert, sehr detailreiche Flaggen in kleine Bilder (WebP) umgewandelt. Alle Flaggen im einheitlichen Format 4:3, die echten Seitenverhältnisse weichen teils ab.</li>
     <li>Länder- und Hauptstadtnamen: eigene Zusammenstellung. Für die Niederlande zählt Amsterdam, für die Schweiz die Bundesstadt Bern. Bei mehreren oder umstrittenen Hauptstädten zählen alle gängigen.</li>
@@ -305,6 +332,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>Europe map: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> by Mike Bostock (ISC license), data from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Changed: cropped to Europe and reprojected. Crimea is shown as part of Ukraine.</li>
     <li>World maps (<code>world.js</code>): also world-atlas (ISC license) with data from Natural Earth (public domain). Changed: cropped per continent, reprojected and simplified; Crimea belongs to Ukraine, Northern Cyprus to Cyprus and Somaliland to Somalia.</li>
     <li>Maps of Austria and Switzerland (<code>dach.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> admin-1 (public domain). Changed: cropped, projected and simplified.</li>
+    <li>Number plates (<code>kfz.js</code>): <a href="https://github.com/openpotato/kfz-kennzeichen" target="_blank" rel="noopener">openpotato/kfz-kennzeichen</a>, license <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>; their source: Federal Motor Transport Authority (KBA). Changed: names normalized, accepted answers added. The file <code>kfz.js</code> is also available under the ODbL 1.0.</li>
     <li>Cities: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via the all-the-cities package (MIT license). Changed: cities with 100,000 people or more selected and projected onto the map.</li>
     <li>Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT license). Changed: minified with svgo, very detailed flags converted to small images (WebP). All flags are shown as 4:3, some real proportions differ.</li>
     <li>Country and capital names: own compilation. For the Netherlands Amsterdam counts, for Switzerland the federal city of Bern. Where there are several or disputed capitals, all common ones count.</li>
@@ -325,6 +353,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 <script src="flags.js"></script>
 <script src="world.js"></script>
 <script src="dach.js"></script>
+<script src="kfz.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="app.js"></script>
 </body>
