@@ -11,7 +11,7 @@ const USAL={"California":["Kalifornien"],"New Mexico":["Neumexiko","Neu Mexiko"]
 const BLAB={"Baden-Württemberg":"BW","Bayern":"BY","Berlin":"BE","Brandenburg":"BB","Bremen":"HB","Hamburg":"HH","Hessen":"HE","Niedersachsen":"NI","Mecklenburg-Vorpommern":"MV","Nordrhein-Westfalen":"NRW","Rheinland-Pfalz":"RP","Saarland":"SL","Sachsen":"SN","Sachsen-Anhalt":"ST","Schleswig-Holstein":"SH","Thüringen":"TH"};
 const BLAL={"Nordrhein-Westfalen":["NRW"],"Mecklenburg-Vorpommern":["Meck-Pomm","MV","Mecklenburg"],"Baden-Württemberg":["BaWü","BW"],"Bayern":["Bavaria","Bavarien"],"Rheinland-Pfalz":["RLP"],"Schleswig-Holstein":["SH"],"Hessen":["Hesse"],"Thüringen":["Thueringen"],"Niedersachsen":["Lower Saxony"],"Saarland":["Saar"]};
 const CITY={},CAL={};for(const [n,x,y,al] of DED.cities){CITY[n]=[x,y];CAL[n]=al;}
-const RUHR={label:"Ruhrgebiet",r:[36,348,100,72]};
+const RUHR={label:"Ruhrgebiet|Ruhr area",r:[36,348,100,72]};
 const EUAL={"Vereinigtes Königreich":["Großbritannien","England","UK","United Kingdom","Great Britain","Britain","Grossbritannien","GB"],"Niederlande":["Holland","Netherlands"],"Belarus":["Weißrussland","Weissrussland"],"Moldau":["Moldawien","Moldova","Republik Moldau"],"Nordmazedonien":["Mazedonien","North Macedonia","Macedonia"],"Bosnien und Herzegowina":["Bosnien","Bosnia","Bosnien Herzegowina","Bosnia and Herzegovina"],"Tschechien":["Tschechische Republik","Czechia","Czech Republic"],"Vatikanstadt":["Vatikan","Vatican"],"Türkei":["Turkey","Türkiye"],"Russland":["Russia"],"Österreich":["Austria"],"Schweiz":["Switzerland"],"Deutschland":["Germany"],"Frankreich":["France"],"Spanien":["Spain","España"],"Italien":["Italy","Italia"],"Griechenland":["Greece"],"Dänemark":["Denmark"],"Schweden":["Sweden"],"Norwegen":["Norway"],"Finnland":["Finland"],"Island":["Iceland"],"Irland":["Ireland"],"Polen":["Poland"],"Ungarn":["Hungary"],"Rumänien":["Romania"],"Bulgarien":["Bulgaria"],"Kroatien":["Croatia"],"Serbien":["Serbia"],"Slowenien":["Slovenia"],"Slowakei":["Slovakia"],"Albanien":["Albania"],"Belgien":["Belgium"],"Luxemburg":["Luxembourg"],"Estland":["Estonia"],"Lettland":["Latvia"],"Litauen":["Lithuania"],"Zypern":["Cyprus"],"Ukraine":["Ukraina"]};
 
 const ENN={"Baden-Württemberg":"Baden-Württemberg","Bayern":"Bavaria","Hessen":"Hesse","Niedersachsen":"Lower Saxony","Mecklenburg-Vorpommern":"Mecklenburg-Western Pomerania","Nordrhein-Westfalen":"North Rhine-Westphalia","Rheinland-Pfalz":"Rhineland-Palatinate","Sachsen":"Saxony","Sachsen-Anhalt":"Saxony-Anhalt","Thüringen":"Thuringia",
@@ -35,6 +35,104 @@ const T={
       tx:{de:{label:"Alle 82 Großstädte",title:"Alle 82 Großstädte",intro:"Jede Stadt ab 100.000 Einwohnern. Das Ruhrgebiet wird eng.",ph:"Stadt eintippen …",noun:"Städte",q:"Welche Stadt ist das?",hint:"Tippfehler zählen, „Munich“ oder „Frankfurt am Main“ auch.",credit:"Kartendaten: svg-maps/germany (CC BY 4.0), Stadtlagen und Einwohner: GeoNames. Bei Städten knapp um 100.000 Einwohner kann die aktuelle Statistik abweichen."},
           en:{label:"All 82 big cities",title:"All 82 German big cities",intro:"Every city with 100,000 people or more. The Ruhr area gets crowded.",ph:"Type a city …",noun:"cities",q:"Which city is this?",hint:"Typos count, and so do German names like „München“ or „Köln“.",credit:"Map data: svg-maps/germany (CC BY 4.0), city locations and populations: GeoNames. Cities close to 100,000 people may differ from the latest statistics."}}}
 };
+// ---------- capitals and flags ----------
+// [Deutsch, Englisch, weitere gültige Schreibweisen]
+const CAP={
+ us:{"Alabama":["Montgomery"],"Alaska":["Juneau"],"Arizona":["Phoenix"],"Arkansas":["Little Rock"],"California":["Sacramento"],"Colorado":["Denver"],"Connecticut":["Hartford"],"Delaware":["Dover"],"Florida":["Tallahassee"],"Georgia":["Atlanta"],"Hawaii":["Honolulu"],"Idaho":["Boise"],"Illinois":["Springfield"],"Indiana":["Indianapolis"],"Iowa":["Des Moines"],"Kansas":["Topeka"],"Kentucky":["Frankfort"],"Louisiana":["Baton Rouge"],"Maine":["Augusta"],"Maryland":["Annapolis"],"Massachusetts":["Boston"],"Michigan":["Lansing"],"Minnesota":["Saint Paul","Saint Paul","St. Paul","Sankt Paul"],"Mississippi":["Jackson"],"Missouri":["Jefferson City"],"Montana":["Helena"],"Nebraska":["Lincoln"],"Nevada":["Carson City"],"New Hampshire":["Concord"],"New Jersey":["Trenton"],"New Mexico":["Santa Fe"],"New York":["Albany"],"North Carolina":["Raleigh"],"North Dakota":["Bismarck"],"Ohio":["Columbus"],"Oklahoma":["Oklahoma City"],"Oregon":["Salem"],"Pennsylvania":["Harrisburg"],"Rhode Island":["Providence"],"South Carolina":["Columbia"],"South Dakota":["Pierre"],"Tennessee":["Nashville"],"Texas":["Austin"],"Utah":["Salt Lake City"],"Vermont":["Montpelier"],"Virginia":["Richmond"],"Washington":["Olympia"],"West Virginia":["Charleston"],"Wisconsin":["Madison"],"Wyoming":["Cheyenne"]},
+ bl:{"Baden-Württemberg":["Stuttgart"],"Bayern":["München","Munich"],"Berlin":["Berlin"],"Brandenburg":["Potsdam"],"Bremen":["Bremen"],"Hamburg":["Hamburg"],"Hessen":["Wiesbaden"],"Niedersachsen":["Hannover","Hanover"],"Mecklenburg-Vorpommern":["Schwerin"],"Nordrhein-Westfalen":["Düsseldorf","Düsseldorf","Dusseldorf"],"Rheinland-Pfalz":["Mainz","Mainz","Mayence"],"Saarland":["Saarbrücken"],"Sachsen":["Dresden"],"Sachsen-Anhalt":["Magdeburg"],"Schleswig-Holstein":["Kiel"],"Thüringen":["Erfurt"]},
+ eu:{"Albanien":["Tirana","Tirana","Tiranë"],"Andorra":["Andorra la Vella"],"Österreich":["Wien","Vienna"],"Belarus":["Minsk"],"Belgien":["Brüssel","Brussels","Bruxelles","Brussel"],"Bosnien und Herzegowina":["Sarajevo"],"Bulgarien":["Sofia","Sofia","Sofija"],"Kroatien":["Zagreb","Zagreb","Agram"],"Zypern":["Nikosia","Nicosia","Lefkosia"],"Tschechien":["Prag","Prague","Praha"],"Dänemark":["Kopenhagen","Copenhagen","København"],"Estland":["Tallinn","Tallinn","Reval"],"Finnland":["Helsinki"],"Frankreich":["Paris"],"Deutschland":["Berlin"],"Griechenland":["Athen","Athens","Athina"],"Ungarn":["Budapest"],"Island":["Reykjavík"],"Irland":["Dublin"],"Italien":["Rom","Rome","Roma"],"Kosovo":["Pristina","Pristina","Prishtina","Priština","Prishtinë"],"Lettland":["Riga"],"Liechtenstein":["Vaduz"],"Litauen":["Vilnius","Vilnius","Wilna"],"Luxemburg":["Luxemburg","Luxembourg"],"Nordmazedonien":["Skopje"],"Malta":["Valletta","Valletta","Valetta"],"Moldau":["Chișinău","Chișinău","Kischinau","Chisinau","Kischinjow"],"Monaco":["Monaco"],"Montenegro":["Podgorica"],"Niederlande":["Amsterdam"],"Norwegen":["Oslo"],"Polen":["Warschau","Warsaw","Warszawa"],"Portugal":["Lissabon","Lisbon","Lisboa"],"Rumänien":["Bukarest","Bucharest","București"],"Russland":["Moskau","Moscow","Moskva"],"San Marino":["San Marino"],"Serbien":["Belgrad","Belgrade","Beograd"],"Slowakei":["Bratislava","Bratislava","Pressburg"],"Slowenien":["Ljubljana","Ljubljana","Laibach"],"Spanien":["Madrid"],"Schweden":["Stockholm"],"Schweiz":["Bern","Bern","Berne"],"Türkei":["Ankara"],"Ukraine":["Kyjiw","Kyiv","Kiew","Kiev","Kijew"],"Vereinigtes Königreich":["London"],"Vatikanstadt":["Vatikanstadt","Vatican City","Vatikan","Vatican"]}};
+const FLAG={};const flagUri=c=>{const v=window.FLAGS[c.toLowerCase()];return v.startsWith("data:")?v:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(v);};
+for(const [s,c] of Object.entries(EU.abbr))FLAG[s]=flagUri(c);
+T.us.tx.de.vlabel="Staaten";T.us.tx.en.vlabel="States";T.bl.tx.de.vlabel="Länder";T.bl.tx.en.vlabel="States";T.eu.tx.de.vlabel="Länder";T.eu.tx.en.vlabel="Countries";
+const derive=(b,k,extra,tx)=>{T[b+"_"+k]=Object.assign({},T[b],{base:b,v:k,tx},extra);};
+derive("us","cap",{cap:CAP.us},{
+  de:{label:"USA · Hauptstädte",vlabel:"Hauptstädte",title:"Die 50 Hauptstädte der USA",intro:"Von Montgomery bis Cheyenne: Kennst du alle Hauptstädte der US-Staaten?",ph:"Hauptstadt eintippen …",noun:"Hauptstädte",hint:"Jede gefundene Hauptstadt färbt ihren Staat grün. Tippfehler zählen.",credit:T.us.tx.de.credit},
+  en:{label:"USA · Capitals",vlabel:"Capitals",title:"The 50 US state capitals",intro:"From Montgomery to Cheyenne: do you know every state capital?",ph:"Type a capital …",noun:"capitals",hint:"Each capital you find turns its state green. Typos count.",credit:T.us.tx.en.credit}});
+derive("bl","cap",{cap:CAP.bl},{
+  de:{label:"Bundesländer · Hauptstädte",vlabel:"Hauptstädte",title:"Die 16 Landeshauptstädte",intro:"Von Kiel bis München: Wo regieren die Länder?",ph:"Hauptstadt eintippen …",noun:"Landeshauptstädte",hint:"Jede gefundene Hauptstadt färbt ihr Land grün. Tippfehler zählen, englische Namen wie Munich auch.",credit:T.bl.tx.de.credit},
+  en:{label:"German states · Capitals",vlabel:"Capitals",title:"The 16 German state capitals",intro:"From Kiel to Munich: where are the state governments?",ph:"Type a capital …",noun:"capitals",hint:"Each capital you find turns its state green. Typos count, and so do German names like München.",credit:T.bl.tx.en.credit}});
+derive("eu","cap",{cap:CAP.eu},{
+  de:{label:"Europa · Hauptstädte",vlabel:"Hauptstädte",title:"Die 47 Hauptstädte Europas",intro:"Von Reykjavík bis Ankara: Kennst du alle Hauptstädte?",ph:"Hauptstadt eintippen …",noun:"Hauptstädte",hint:"Jede gefundene Hauptstadt färbt ihr Land grün. Tippfehler zählen, englische und örtliche Namen wie Warsaw oder Praha auch.",credit:"Kartendaten: Natural Earth über world-atlas. Für die Niederlande zählt Amsterdam (Regierungssitz ist Den Haag), für die Schweiz die Bundesstadt Bern."},
+  en:{label:"Europe · Capitals",vlabel:"Capitals",title:"The 47 capitals of Europe",intro:"From Reykjavík to Ankara: do you know every capital?",ph:"Type a capital …",noun:"capitals",hint:"Each capital you find turns its country green. Typos count, and so do German and local names like Warschau or Praha.",credit:"Map data: Natural Earth via world-atlas. For the Netherlands Amsterdam counts (the government sits in The Hague), for Switzerland the federal city of Bern."}});
+derive("eu","flag",{flag:true},{
+  de:{label:"Europa · Flaggen",vlabel:"Flaggen",title:"Die 47 Flaggen Europas",intro:"Rot-weiß-rot oder rot-weiß-rot? Erkennst du alle Flaggen?",ph:"Land eintippen …",noun:"Länder",hint:"",credit:"Flaggen: flag-icons (MIT-Lizenz), alle im Format 4:3. Kartendaten: Natural Earth über world-atlas."},
+  en:{label:"Europe · Flags",vlabel:"Flags",title:"The 47 flags of Europe",intro:"Red-white-red or red-white-red? Can you tell every flag?",ph:"Type a country …",noun:"countries",hint:"",credit:"Flags: flag-icons (MIT license), all shown as 4:3. Map data: Natural Earth via world-atlas."}});
+// ---------- world by continent ----------
+const WD=window.WORLD;
+for(const [k,v] of Object.entries(WD.names))ENN[k]=v[0];
+const WAL=Object.assign({},EUAL,WD.names),WCAP=Object.assign({},WD.cap,CAP.eu);
+const CONT={af:["Afrika","Africa"],as:["Asien","Asia"],na:["Nord- und Mittelamerika","North and Central America"],sa:["Südamerika","South America"],oc:["Ozeanien","Oceania"],all:["die ganze Welt","the whole world"]};
+const CONTB={af:["Afrika","Africa"],as:["Asien","Asia"],na:["Nordamerika","North America"],sa:["Südamerika","South America"],oc:["Ozeanien","Oceania"],all:["Alle","All"]};
+const WNOTE={as:["Russland und die Türkei zählen zu Europa, Georgien, Armenien, Aserbaidschan und Kasachstan zu Asien. ","Russia and Turkey count as Europe, Georgia, Armenia, Azerbaijan and Kazakhstan as Asia. "],
+  na:["Mittelamerika und die Karibik gehören dazu. Grönland gehört zu Dänemark und zählt nicht mit. ","Central America and the Caribbean are included. Greenland belongs to Denmark and does not count. "],
+  all:["Gezählt werden die 193 UN-Mitglieder, der Vatikan und das Kosovo. ","Counted are the 193 UN members, Vatican City and Kosovo. "]};
+for(const [c,[cd,ce]] of Object.entries(CONT)){const m=WD.maps[c],k="w_"+c,items=Object.keys(m.abbr).sort(byName),N=items.length;
+  for(const [s,code] of Object.entries(m.abbr))FLAG[s]=FLAG[s]||flagUri(code);
+  const all=c==="all",nt=WNOTE[c]||["",""];
+  const crd=[`Kartendaten: Natural Earth über world-atlas, Grenzen vereinfacht. ${nt[0]}Kleine Länder sind als Punkte eingezeichnet.`,`Map data: Natural Earth via world-atlas, borders simplified. ${nt[1]}Small countries are shown as dots.`];
+  const ttl=(de,en)=>[all?`Alle ${N} ${de} der Welt`:`${cd}: alle ${N} ${de}`,all?`All ${N} ${en} of the world`:`${ce}: all ${N} ${en}`];
+  const lab=[`Welt · ${CONTB[c][0]}`,`World · ${CONTB[c][1]}`];
+  const t1=ttl("Länder","countries"),t2=ttl("Hauptstädte","capitals"),t3=ttl("Flaggen","flags");
+  T[k]={kind:"shape",group:"world",cont:c,shapes:m.shapes,dots:m.dots,bg:m.bg,items,vb:m.vb,regions:m.regions,abbr:m.abbr,alias:WAL,
+    tx:{de:{label:lab[0],vlabel:"Länder",title:t1[0],intro:all?"Einmal um die Welt.":`Wie gut kennst du ${cd}?`,ph:"Land eintippen …",noun:"Länder",q:"Welches Land ist das?",hint:"Tippfehler zählen, englische Namen auch.",credit:crd[0]},
+        en:{label:lab[1],vlabel:"Countries",title:t1[1],intro:all?"Once around the world.":`How well do you know ${ce}?`,ph:"Type a country …",noun:"countries",q:"Which country is this?",hint:"Typos count, and so do German names.",credit:crd[1]}}};
+  derive(k,"cap",{cap:WCAP},{
+    de:{label:lab[0]+" · Hauptstädte",vlabel:"Hauptstädte",title:t2[0],intro:all?"Von Abuja bis Wellington.":`Kennst du alle Hauptstädte in ${cd}?`,ph:"Hauptstadt eintippen …",noun:"Hauptstädte",hint:"Jede gefundene Hauptstadt färbt ihr Land grün. Tippfehler zählen, englische und örtliche Namen auch.",credit:crd[0]+" Bei Ländern mit mehreren Hauptstädten zählen alle, etwa Pretoria, Kapstadt und Bloemfontein. Für Israel zählt Jerusalem und auch Tel Aviv."},
+    en:{label:lab[1]+" · Capitals",vlabel:"Capitals",title:t2[1],intro:all?"From Abuja to Wellington.":`Do you know every capital in ${ce}?`,ph:"Type a capital …",noun:"capitals",hint:"Each capital you find turns its country green. Typos count, and so do German and local names.",credit:crd[1]+" Where a country has several capitals, all count, e.g. Pretoria, Cape Town and Bloemfontein. For Israel both Jerusalem and Tel Aviv count."}});
+  derive(k,"flag",{flag:true},{
+    de:{label:lab[0]+" · Flaggen",vlabel:"Flaggen",title:t3[0],intro:"Erkennst du sie alle?",ph:"Land eintippen …",noun:"Länder",hint:"",credit:"Flaggen: flag-icons (MIT-Lizenz), alle im Format 4:3. "+crd[0]},
+    en:{label:lab[1]+" · Flags",vlabel:"Flags",title:t3[1],intro:"Can you tell them all?",ph:"Type a country …",noun:"countries",hint:"",credit:"Flags: flag-icons (MIT license), all shown as 4:3. "+crd[1]}});}
+// ---------- rivers, mountains, seas ----------
+{const NT=window.NAT;for(const m of ["eu","de"])Object.assign(ENN,NT[m].en);
+ const NAL={"Adriatisches Meer":["Adria"],"Ägäisches Meer":["Ägäis","Aegean"],"Atlantischer Ozean":["Atlantik","Atlantic"],"Ärmelkanal":["Kanal","Channel","La Manche"],"Europäisches Nordmeer":["Nordmeer","Norwegische See"],"Kaspisches Meer":["Kaspisee"],
+  "Skandinavisches Gebirge":["Skanden","Skandinavische Gebirge"],"Dinarisches Gebirge":["Dinariden","Dinarische Alpen"],"Apennin":["Apenninen","Appennin"],"Kaukasus":["Caucasus Mountains"],"Grampian Mountains":["Grampians","Schottisches Hochland"],"Ural":["Uralgebirge"],
+  "Themse":["Thames"],"Weichsel":["Wisla","Wisła"],"Memel":["Neman","Nemunas"],"Düna":["Daugava","Dvina"],"Dnister":["Dnjestr","Dniester","Dnestr"],"Dnepr":["Dnipro","Dnjepr"],"Wolga":["Volga"],"Rhône":["Rhone"],"Tajo":["Tejo","Tagus"],"Tiber":["Tevere"],"Duero":["Douro"],
+  "Mosel":["Moselle"],"Neiße":["Neisse","Lausitzer Neiße"],"Mulde":["Zwickauer Mulde"],"Alpen":["Bayerische Alpen","Alps"],"Bayerischer Wald":["Böhmerwald"],"Schwäbische Alb":["Schwäbischer Jura"],"Bodensee":["Lake Constance"]};
+ const mk2=(b,m,tx)=>{const G=window.NAT[m].geo,items=Object.keys(G).sort(byName);
+   derive(b,"nat",{kind:"geo",geo:G,items,bg:b==="eu"?EU.bg.concat(Object.values(EU.shapes)):Object.values(DED.states),dots:{},abbr:{},alias:NAL},tx);};
+ mk2("eu","eu",{de:{label:"Europa · Flüsse, Berge, Meere",vlabel:"Flüsse, Berge, Meere",title:"Flüsse, Gebirge und Meere Europas",intro:"Von der Wolga bis zur Biskaya: 22 Flüsse, 17 Gebirge und 21 Meere.",ph:"Fluss, Gebirge oder Meer …",noun:"Namen",q:"Was ist das?",hint:"Tippfehler zählen, englische Namen auch.",credit:"Kartendaten: Natural Earth (gemeinfrei). Flüsse und Gebirge vereinfacht; Gebirge als ungefähre Flächen."},
+   en:{label:"Europe · Rivers, mountains, seas",vlabel:"Rivers, mountains, seas",title:"Rivers, mountains and seas of Europe",intro:"From the Volga to the Bay of Biscay: 22 rivers, 17 mountain ranges and 21 seas.",ph:"River, range or sea …",noun:"names",q:"What is this?",hint:"Typos count, and so do German names.",credit:"Map data: Natural Earth (public domain). Rivers and ranges simplified; ranges as rough areas."}});
+ mk2("bl","de",{de:{label:"Deutschland · Flüsse, Berge, Seen",vlabel:"Flüsse, Berge, Seen",title:"Flüsse, Gebirge, Meere und Seen Deutschlands",intro:"20 Flüsse, 18 Gebirge, Nord- und Ostsee und 7 Seen.",ph:"Fluss, Gebirge, Meer oder See …",noun:"Namen",q:"Was ist das?",hint:"Tippfehler zählen, englische Namen auch.",credit:"Kartendaten: svg-maps/germany (CC BY 4.0) und Natural Earth (gemeinfrei). Gebirge sind als Punkte an ihrer ungefähren Mitte eingezeichnet."},
+   en:{label:"Germany · Rivers, mountains, lakes",vlabel:"Rivers, mountains, lakes",title:"Rivers, mountains, seas and lakes of Germany",intro:"20 rivers, 18 mountain ranges, the North and Baltic Sea and 7 lakes.",ph:"River, range, sea or lake …",noun:"names",q:"What is this?",hint:"Typos count, and so do German names.",credit:"Map data: svg-maps/germany (CC BY 4.0) and Natural Earth (public domain). Ranges are marked with a dot at their rough center."}});}
+// ---------- Austria and Switzerland ----------
+const DA=window.DACH;
+// Kürzel: [Name, Englisch, Hauptstadt DE, Hauptstadt EN, weitere Namen des Gebiets, weitere Namen der Hauptstadt]
+const ATD={"1":["Burgenland","Burgenland","Eisenstadt","Eisenstadt",["Bgld"],[]],"2":["Kärnten","Carinthia","Klagenfurt","Klagenfurt",["Ktn","Kaernten"],["Klagenfurt am Wörthersee"]],
+ "3":["Niederösterreich","Lower Austria","St. Pölten","Sankt Pölten",["NÖ","NOE","Niederoesterreich"],["Sankt Pölten","Saint Pölten","St Poelten"]],"4":["Oberösterreich","Upper Austria","Linz","Linz",["OÖ","OOE","Oberoesterreich"],[]],
+ "5":["Salzburg","Salzburg","Salzburg","Salzburg",["Sbg"],[]],"6":["Steiermark","Styria","Graz","Graz",["Stmk"],[]],"7":["Tirol","Tyrol","Innsbruck","Innsbruck",[],[]],
+ "8":["Vorarlberg","Vorarlberg","Bregenz","Bregenz",["Vbg"],[]],"9":["Wien","Vienna","Wien","Vienna",[],[]]};
+const CHD={ZH:["Zürich","Zurich","Zürich","Zurich",[],[]],BE:["Bern","Bern","Bern","Bern",["Berne"],["Berne"]],LU:["Luzern","Lucerne","Luzern","Lucerne",[],[]],UR:["Uri","Uri","Altdorf","Altdorf",[],[]],
+ SZ:["Schwyz","Schwyz","Schwyz","Schwyz",[],[]],OW:["Obwalden","Obwalden","Sarnen","Sarnen",[],[]],NW:["Nidwalden","Nidwalden","Stans","Stans",[],[]],GL:["Glarus","Glarus","Glarus","Glarus",[],[]],
+ ZG:["Zug","Zug","Zug","Zug",[],[]],FR:["Freiburg","Fribourg","Freiburg","Fribourg",["Fribourg","Friburg"],["Fribourg"]],SO:["Solothurn","Solothurn","Solothurn","Solothurn",[],[]],
+ BS:["Basel-Stadt","Basel-Stadt","Basel","Basel",["Basel Stadt","Basel City"],["Bâle"]],BL:["Basel-Landschaft","Basel-Landschaft","Liestal","Liestal",["Baselland","Basel-Land","Basel Country"],[]],
+ SH:["Schaffhausen","Schaffhausen","Schaffhausen","Schaffhausen",[],[]],AR:["Appenzell Ausserrhoden","Appenzell Outer Rhodes","Herisau","Herisau",["Ausserrhoden","Appenzell Außerrhoden"],["Trogen"]],
+ AI:["Appenzell Innerrhoden","Appenzell Inner Rhodes","Appenzell","Appenzell",["Innerrhoden"],[]],SG:["St. Gallen","St. Gallen","St. Gallen","St. Gallen",["Sankt Gallen","Saint Gallen","St Gallen"],["Sankt Gallen","Saint Gallen"]],
+ GR:["Graubünden","Grisons","Chur","Chur",["Grisons","Grigioni","Graubuenden"],["Coira"]],AG:["Aargau","Aargau","Aarau","Aarau",[],[]],TG:["Thurgau","Thurgau","Frauenfeld","Frauenfeld",[],[]],
+ TI:["Tessin","Ticino","Bellinzona","Bellinzona",["Ticino"],["Bellenz"]],VD:["Waadt","Vaud","Lausanne","Lausanne",["Vaud","Waadtland"],[]],VS:["Wallis","Valais","Sitten","Sion",["Valais"],["Sion"]],
+ NE:["Neuenburg","Neuchâtel","Neuenburg","Neuchâtel",["Neuchâtel","Neuchatel"],["Neuchâtel","Neuchatel"]],GE:["Genf","Geneva","Genf","Geneva",["Genève","Geneve","Geneva"],["Genève","Geneve"]],JU:["Jura","Jura","Delémont","Delémont",[],["Delsberg","Delemont"]]};
+for(const [k,D,cfg] of [["at",ATD,{de:["Österreich","Bundesländer","Alle 9 Bundesländer Österreichs","Von Vorarlberg bis ins Burgenland.","Bundesland eintippen …","Bundesländer","Welches Bundesland ist das?","Tippfehler zählen, englische Namen und Kürzel wie NÖ auch.","Landeshauptstädte","Die 9 Landeshauptstädte Österreichs","Von Bregenz bis Eisenstadt."],
+    en:["Austria","States","All 9 states of Austria","From Vorarlberg to Burgenland.","Type a state …","states","Which state is this?","Typos count, and so do German names and short forms like NÖ.","Capitals","The 9 state capitals of Austria","From Bregenz to Eisenstadt."]}],
+  ["ch",CHD,{de:["Schweiz","Kantone","Alle 26 Kantone der Schweiz","Von Genf bis Graubünden. Die kleinen Kantone der Zentralschweiz lassen sich heranzoomen.","Kanton eintippen …","Kantone","Welcher Kanton ist das?","Tippfehler zählen, französische und italienische Namen und Kürzel wie ZH auch.","Hauptorte","Die 26 Kantonshauptorte","Von Altdorf bis Zug: Wo sitzen die Kantonsregierungen?"],
+    en:["Switzerland","Cantons","All 26 cantons of Switzerland","From Geneva to Graubünden. Zoom in for the small cantons of Central Switzerland.","Type a canton …","cantons","Which canton is this?","Typos count, and so do German, French and Italian names and codes like ZH.","Capitals","The 26 cantonal capitals","From Altdorf to Zug: where do the cantons govern?"]}]]){
+  const m=DA[k],shapes={},abbr={},alias={},cap={};
+  for(const [c,[n,en,cd,ce,al,cal]] of Object.entries(D)){shapes[n]=m.shapes[c];abbr[n]=k==="ch"?c:{"1":"B","2":"K","3":"NÖ","4":"OÖ","5":"S","6":"ST","7":"T","8":"V","9":"W"}[c];if(en!==n)ENN[n]=en;
+    alias[n]=[...al,...(k==="ch"?[c]:[])];cap[n]=[cd,ce,...cal];}
+  const crd=["Kartendaten: Natural Earth (gemeinfrei), vereinfacht.","Map data: Natural Earth (public domain), simplified."];
+  const tx=l=>{const x=cfg[l],i=l==="en"?1:0;return {label:x[0],vlabel:x[1],title:x[2],intro:x[3],ph:x[4],noun:x[5],q:x[6],hint:x[7],credit:crd[i]};};
+  T[k]={kind:"shape",shapes,items:Object.keys(shapes).sort(byName),vb:m.vb,regions:m.regions,abbr,alias,tx:{de:tx("de"),en:tx("en")}};
+  const ct=l=>{const x=cfg[l];return {label:x[0]+" · "+x[8],vlabel:x[8],title:x[9],intro:x[10],ph:l==="en"?"Type a capital …":"Hauptstadt eintippen …",noun:l==="en"?"capitals":x[8],
+    hint:l==="en"?"Each capital you find turns its area green. Typos count, and so do local names.":"Jede gefundene Hauptstadt färbt ihr Gebiet grün. Tippfehler zählen, örtliche Namen auch.",credit:crd[l==="en"?1:0]+(k==="ch"?(l==="en"?" For Appenzell Ausserrhoden Herisau counts, Trogen too.":" Für Appenzell Ausserrhoden zählt Herisau, Trogen auch."):"")};};
+  derive(k,"cap",{cap},{de:ct("de"),en:ct("en")});}
+// ---------- license plates ----------
+const KZ={};for(const [c,p,k,st,acc] of window.KFZ.list)KZ[c]={p,k,st,acc};
+const kzName=c=>KZ[c].p+(KZ[c].k?` (${KZ[c].k})`:"");
+{const crd=["Kennzeichen: openpotato/kfz-kennzeichen nach der Liste des Kraftfahrt-Bundesamts, Lizenz ODbL. Gezählt wird der Ort, für den das Kürzel steht, oder der heutige Kreis.","Plates: openpotato/kfz-kennzeichen based on the Federal Motor Transport Authority list, ODbL license. The place the code stands for counts, and so does today’s district."];
+ T.kfz={plate:true,kind:"plate",pool:window.KFZ.big,items:window.KFZ.big.slice(0,20),mapT:T.bl,vb:T.bl.vb,regions:[],alias:{},abbr:{},
+  tx:{de:{label:"Kfz-Kennzeichen",vlabel:"Großstädte",title:"Kfz-Kennzeichen der Großstädte",intro:"Wofür steht HH, wofür GÜ? 20 Kennzeichen pro Runde.",ph:"Stadt oder Kreis …",noun:"Kennzeichen",hint:"",credit:crd[0]},
+      en:{label:"German number plates",vlabel:"Big cities",title:"Number plates of German big cities",intro:"What does HH stand for, what GÜ? 20 plates per round.",ph:"City or district …",noun:"plates",hint:"",credit:crd[1]}}};
+ derive("kfz","all",{pool:window.KFZ.list.map(x=>x[0])},{
+  de:{label:"Kfz-Kennzeichen · alle",vlabel:"Alle 717",title:"Alle 717 Kfz-Kennzeichen",intro:"Von A wie Augsburg bis ZZ wie Zeitz, Altkennzeichen inklusive. 20 zufällige pro Runde.",ph:"Stadt oder Kreis …",noun:"Kennzeichen",hint:"",credit:crd[0]},
+  en:{label:"Number plates · all",vlabel:"All 717",title:"All 717 German number plates",intro:"From A for Augsburg to ZZ for Zeitz, old codes included. 20 random ones per round.",ph:"City or district …",noun:"plates",hint:"",credit:crd[1]}});}
 const S={
   de:{sub:"Such dir eine Spielvariante aus.",m1:"Eintippen",m2:"Karte beschriften",zoomtip:"Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.",name:"Dein Name",nameph:"für die Scorecard",sh1:"Link teilen",sh2:"QR-Code zeigen",quit:"Beenden",
       tipfast:"Tipp: Richtig erkannte Namen werden sofort übernommen.",solve:"Auflösen",holdimg:"Bild gedrückt halten, um es zu speichern oder zu teilen.",copyres:"Ergebnis als Text kopieren",again:"Nochmal",home:"Zur Auswahl",shareapp:"App teilen",
@@ -46,7 +144,16 @@ const S={
       cur:s=>`Bisher: ${s}`,mix:(s,g)=>`${s} hieltest du für ${g}`,perfect:n=>`Perfekt, alle ${n}!`,great:"Stark gemacht!",good:"Gut gespielt!",result:"Ergebnis",
       sub1:(n,t)=>`${n} in ${t}`,sub2:t=>`richtig zugeordnet in ${t}`,record:"Neuer Rekord!",missing:"Gefehlt haben: ",mixes:n=>`Verwechslungen (${n}): `,nomix:"Keine einzige Verwechslung!",open:"Nicht zugeordnet: ",
       lg1:["gefunden","gefehlt"],lg2:["richtig","verwechselt","offen"],copied:"Kopiert ✓",copyfail:"Kopieren nicht erlaubt, Text unten markieren",linkfail:"Bitte Link oben markieren",
-      shtxt:"Spiel das Geo-Quiz mit mir: USA, Europa und Deutschland",stored:"Name, Bestwerte und Sprache werden nur in deinem Browser gespeichert. Keine Cookies.",infob:"Datenschutz & Lizenzen",wipe:"Lokale Daten löschen",wiped:"Gelöscht ✓"},
+      shtxt:"Spiel das Geo-Quiz mit mir: USA, Europa und Deutschland, mit Hauptstädten und Flaggen",stored:"Name, Bestwerte und Einstellungen werden nur in deinem Browser gespeichert. Keine Cookies.",infob:"Datenschutz & Lizenzen",wipe:"Lokale Daten löschen",wiped:"Gelöscht ✓",
+      m3:"Auf der Karte finden",m3t:"Ein Name wird angezeigt, du tippst die richtige Stelle auf der Karte an. Ein Versuch pro Name.",m3c:"Eine Hauptstadt wird angezeigt, du tippst ihr Gebiet auf der Karte an. Ein Versuch pro Stadt.",m3f:"Eine Flagge wird angezeigt, du tippst das Land auf der Karte an. Ein Versuch pro Flagge.",
+      m1f:"Eine Flagge nach der anderen: Tippe das Land ein. Ein Versuch pro Flagge, „Weiß nicht“ springt weiter.",m2c:"Tippe ein Gebiet an und wähle seine Hauptstadt aus der Liste. Aufgelöst wird erst am Ende.",m2f:"Tippe ein Land an und wähle seine Flagge aus. Aufgelöst wird erst am Ende.",
+      best3:a=>`Finden: ${a}`,where:"Wo liegt",whereflag:"Wo liegt dieses Land?",whichflag:"Welches Land ist das?",capof:s=>`Hauptstadt von ${s}?`,flagof:s=>`Flagge von ${s}?`,flagn:s=>`Flagge von ${s}`,
+      right:"Richtig ✓",wrong3:(t,a)=>`Das war ${t}. Richtig: ${a} (orange markiert).`,miss3:(a,t)=>`${a}: ${t} angetippt`,skip:"Weiß nicht",
+      fwrong:(v,s)=>`„${v}“ stimmt nicht, das war ${s}.`,fskip:s=>`Das war ${s}.`,fmiss:(s,t)=>t?`${s} (du: ${t})`:`${s} (übersprungen)`,wrongs:n=>`Falsch oder übersprungen (${n}): `,
+      mixc:(s,g,r)=>`${s}: ${g} statt ${r}`,mixf:(s,g)=>`${s}: Flagge von ${g}`,lg3:["richtig","falsch"],sub3:t=>`richtig in ${t}`,
+      th_auto:"◐ Auto",th_light:"☀ Hell",th_dark:"☾ Dunkel",thlab:"Farbschema",vibon:"Vibration: an",viboff:"Vibration: aus",
+      m1k:"Ein Kennzeichen wird gezeigt, du tippst die Stadt oder den Kreis ein. Ein Versuch pro Kennzeichen.",m2k:"Auswählen",m2kt:"Ein Kennzeichen wird gezeigt, du wählst aus vier Orten den richtigen.",m3kt:"Ein Kennzeichen wird gezeigt, du tippst sein Bundesland auf der Karte an.",
+      kwhat:"Wofür steht",kwhere:"Welches Bundesland?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Leider nein: ${c} = ${n}`,kwrong3:(c,n,st)=>`Leider nein: ${c} = ${n}, liegt in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (du: ${x})`:`${c} = ${n}`},
   en:{sub:"Pick a way to play.",m1:"Type them",m2:"Label the map",zoomtip:"Zoom with two fingers or the buttons on the map.",name:"Your name",nameph:"for the scorecard",sh1:"Share link",sh2:"Show QR code",quit:"Quit",
       tipfast:"Tip: names that match exactly are taken right away.",solve:"Reveal",holdimg:"Press and hold the image to save or share it.",copyres:"Copy result as text",again:"Play again",home:"Back to menu",shareapp:"Share app",
       back:"Back",filter:"Filter list …",clear:"Remove answer",shtitle:"Share Geo Quiz",copylink:"Copy link",close:"Close",cq:"End the game?",cqt:"Your result so far will be scored.",cont:"Keep playing",
@@ -57,21 +164,39 @@ const S={
       cur:s=>`Current: ${s}`,mix:(s,g)=>`You took ${s} for ${g}`,perfect:n=>`Perfect, all ${n}!`,great:"Great job!",good:"Well played!",result:"Result",
       sub1:(n,t)=>`${n} in ${t}`,sub2:t=>`placed correctly in ${t}`,record:"New record!",missing:"Missing: ",mixes:n=>`Mix-ups (${n}): `,nomix:"Not a single mix-up!",open:"Not placed: ",
       lg1:["found","missing"],lg2:["correct","mixed up","open"],copied:"Copied ✓",copyfail:"Copying is blocked, select the text below",linkfail:"Please select the link above",
-      shtxt:"Play the Geo Quiz with me: USA, Europe and Germany",stored:"Your name, scores and language are stored only in your browser. No cookies.",infob:"Privacy & licenses",wipe:"Delete local data",wiped:"Deleted ✓"}};
+      shtxt:"Play the Geo Quiz with me: USA, Europe and Germany, with capitals and flags",stored:"Your name, scores and settings are stored only in your browser. No cookies.",infob:"Privacy & licenses",wipe:"Delete local data",wiped:"Deleted ✓",
+      m3:"Find on the map",m3t:"A name is shown and you tap the right spot on the map. One try per name.",m3c:"A capital is shown and you tap its area on the map. One try per city.",m3f:"A flag is shown and you tap the country on the map. One try per flag.",
+      m1f:"One flag after another: type the country. One try per flag, “Don’t know” skips.",m2c:"Tap an area and pick its capital from the list. Answers are revealed at the end.",m2f:"Tap a country and pick its flag. Answers are revealed at the end.",
+      best3:a=>`Find: ${a}`,where:"Where is",whereflag:"Where is this country?",whichflag:"Which country is this?",capof:s=>`Capital of ${s}?`,flagof:s=>`Flag of ${s}?`,flagn:s=>`Flag of ${s}`,
+      right:"Correct ✓",wrong3:(t,a)=>`That was ${t}. Correct: ${a} (marked orange).`,miss3:(a,t)=>`${a}: tapped ${t}`,skip:"Don’t know",
+      fwrong:(v,s)=>`“${v}” is wrong, that was ${s}.`,fskip:s=>`That was ${s}.`,fmiss:(s,t)=>t?`${s} (you: ${t})`:`${s} (skipped)`,wrongs:n=>`Wrong or skipped (${n}): `,
+      mixc:(s,g,r)=>`${s}: ${g} instead of ${r}`,mixf:(s,g)=>`${s}: flag of ${g}`,lg3:["correct","wrong"],sub3:t=>`correct in ${t}`,
+      th_auto:"◐ Auto",th_light:"☀ Light",th_dark:"☾ Dark",thlab:"Color scheme",vibon:"Vibration: on",viboff:"Vibration: off",
+      m1k:"A plate is shown and you type the city or district. One try per plate.",m2k:"Pick one",m2kt:"A plate is shown and you pick the right place out of four.",m3kt:"A plate is shown and you tap its state on the map.",
+      kwhat:"What is",kwhere:"Which state?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Not quite: ${c} = ${n}`,kwrong3:(c,n,st)=>`Not quite: ${c} = ${n}, in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (you: ${x})`:`${c} = ${n}`}};
 let lang=null;const L=k=>S[lang][k];
-const nm=s=>lang==="en"&&ENN[s]||s;
+const nmS=s=>lang==="en"&&ENN[s]||s; // Name des Gebiets
+const capN=s=>{const c=TP.cap[s];return lang==="en"&&c[1]||c[0];};
+const nm=s=>TP.cap?capN(s):nmS(s); // Name, nach dem gefragt wird
+const nmL=s=>TP.cap&&capN(s)!==nmS(s)?`${capN(s)} (${nmS(s)})`:nm(s);
+const bt=()=>TP.base||topic;
 const rl=r=>r.label.split("|")[lang==="en"?1:0];
 let topic="us",TP=T.us;
+const mName=m=>TP.plate&&m===2?L("m2k"):L("m"+m);
 
 // ---------- name matching ----------
 const norm = s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");
 let keys=[];
-function buildKeys(){keys=[];for(const s of TP.items){const n=norm(s);keys.push([n,s]);
+function buildKeys(){keys=[];
+  if(TP.cap){for(const s of TP.items)for(const c of TP.cap[s]){const n=norm(c);keys.push([n,s]);
+      const plain=c.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");if(plain!==n)keys.push([plain,s]);}
+    return;}
+  for(const s of TP.items){const n=norm(s);keys.push([n,s]);
     for(const a of TP.alias[s]||[])keys.push([norm(a),s]);
     if(ENN[s])keys.push([norm(ENN[s]),s]);
     // umlauts typed without e (Koln, Munster)
     const plain=s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");if(plain!==n)keys.push([plain,s]);
-    if(topic==="us"){const v=n.replace(/^north/,"nord").replace(/^south/,"sued").replace(/^new/,"neu");if(v!==n)keys.push([v,s]);}}}
+    if(bt()==="us"){const v=n.replace(/^north/,"nord").replace(/^south/,"sued").replace(/^new/,"neu");if(v!==n)keys.push([v,s]);}}}
 function dist(a,b){
   const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];}for(let j=0;j<=n;j++)d[0][j]=j;
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;
@@ -82,7 +207,7 @@ function match(input,live){
   const q=norm(input);if(!q)return null;
   const exact=keys.find(k=>k[0]===q);
   if(live){ // while typing: take only an exact name that is not the start of a longer one (Bremen / Bremerhaven)
-    if(!exact||q.length<3&&!(TP.alias[exact[1]]||[]).some(a=>norm(a)===q))return null;
+    if(!exact||q.length<3&&!(TP.cap?TP.cap[exact[1]]:TP.alias[exact[1]]||[]).some(a=>norm(a)===q))return null;
     return keys.some(k=>k[0]!==q&&k[0].startsWith(q)&&k[1]!==exact[1])?null:exact[1];}
   if(exact)return exact[1];
   if(q.length<3)return null;
@@ -94,8 +219,13 @@ function match(input,live){
 // ---------- map ----------
 function drawMap(svg,tp,cls){
   let h="";
+  if(tp.kind==="geo"){const G=tp.geo,it=s=>{const g=G[s];return g.t==="l"?`<g class="${cls} line" data-c="${cls} line" data-s="${s}"><path class="h" d="${g.d}"/><path class="v" d="${g.d}"/></g>`:
+      g.t==="p"?`<circle class="${cls} pt ${g.c}" data-c="${cls} pt ${g.c}" data-s="${s}" cx="${g.x}" cy="${g.y}" r="5"/>`:`<path class="${cls} ${g.c}" data-c="${cls} ${g.c}" data-s="${s}" d="${g.d}"/>`;};
+    const ord={sea:0,riv:1,mtn:2,lake:3};const rest=tp.items.filter(s=>G[s].c!=="sea").sort((a,b)=>(G[a].t==="p")-(G[b].t==="p")||ord[G[a].c]-ord[G[b].c]);
+    svg.innerHTML=tp.items.filter(s=>G[s].c==="sea").map(it).join("")+`<g class="bgs">${tp.bg.map(d=>`<path class="bg" d="${d}"/>`).join("")}</g>`+rest.map(it).join("")+`<g class="lbls"></g>`;
+    return Object.fromEntries([...svg.querySelectorAll("[data-s]")].map(p=>[p.dataset.s,p]));}
   const dots=tp.dots||{};
-  h=`<g class="bgs${tp.kind==="shape"?" dim":""}">${(tp.bg||[]).concat(Object.keys(dots).map(s=>tp.shapes[s])).map(d=>`<path class="bg" d="${d}"/>`).join("")}</g>`;
+  h=`<g class="bgs${tp.kind==="shape"?" dim":""}">${(tp.bg||[]).concat(Object.keys(dots).map(s=>tp.shapes[s]||"")).map(d=>`<path class="bg" d="${d}"/>`).join("")}</g>`;
   if(tp.kind==="shape")h+=tp.items.filter(s=>!dots[s]).map(s=>`<path class="${cls}" data-s="${s}" d="${tp.shapes[s]}"/>`).join("")+
     Object.entries(dots).map(([s,[x,y]])=>`<circle class="${cls} pt" data-s="${s}" cx="${x}" cy="${y}" r="5"/>`).join("");
   else h+=
@@ -115,7 +245,8 @@ function makeMap(box,onTap){
     vb=[x,y,w,h];svg.setAttribute("viewBox",vb.join(" "));scale();};
   function scale(){const r=svg.getBoundingClientRect();if(!r.width)return;upp=Math.max(vb[2]/r.width,vb[3]/r.height);
     for(const c of Object.values(paths))if(c.tagName==="circle")c.setAttribute("r",(tp.items.length>40&&tp.kind==="point"?5:6.5)*upp);
-    for(const t of lblG.children){if(t.dataset.x){t.setAttribute("font-size",12*upp);t.setAttribute("x",+t.dataset.x+9*upp);}else t.setAttribute("font-size",t.dataset.fs);}}
+    for(const t of lblG.children){if(t.tagName==="image"){if(t.dataset.x){const w=26*upp;t.setAttribute("width",w);t.setAttribute("height",w*.75);t.setAttribute("x",+t.dataset.x+8*upp);t.setAttribute("y",+t.dataset.y-w*.375);}continue;}
+      if(t.dataset.x){t.style.fontSize=12*upp+"px";t.setAttribute("x",+t.dataset.x+9*upp);}else t.style.fontSize=t.dataset.fs+"px";}}
   new ResizeObserver(()=>tp&&scale()).observe(box);
   const zoomAt=(f,cx,cy)=>set([cx-(cx-vb[0])*f,cy-(cy-vb[1])*f,vb[2]*f]);
   const toSvg=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse());};
@@ -140,23 +271,30 @@ function makeMap(box,onTap){
     else if(pts.size===1){const [a]=[...pts.values()];start={x:a.x,y:a.y,vb:[...vb]};pinch=null;}};
   svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);if(!pts.size){start=null;pinch=null}});
   svg.addEventListener("wheel",e=>{e.preventDefault();const c=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY>0?1.15:1/1.15,c.x,c.y);},{passive:false});
-  function at(x,y){const el=document.elementFromPoint(x,y);return el&&el.dataset&&el.dataset.s&&svg.contains(el)?el.dataset.s:null;}
+  function at(x,y){const el=document.elementFromPoint(x,y),g=el&&el.closest&&el.closest("[data-s]");return g&&svg.contains(g)?g.dataset.s:null;}
   function hit(x,y){
     if(tp.kind==="point"){const p=toSvg(x,y);let best=null,bd=1e9; // nearest dot within 24px
       for(const s of tp.items){const d=Math.hypot(CITY[s][0]-p.x,CITY[s][1]-p.y);if(d<bd){bd=d;best=s;}}
       return bd/upp<=24?best:null;}
     let s=at(x,y);if(s)return s;
     for(const r of [8,16])for(let i=0;i<8;i++){s=at(x+r*Math.cos(i*Math.PI/4),y+r*Math.sin(i*Math.PI/4));if(s)return s;}return null;}
-  function labels(map){ // map: {item: text}
+  function labels(map){ // map: {item: text or {img: url}}
     lblG.innerHTML=Object.entries(map).map(([s,t])=>{
-      const el=paths[s];if(el.tagName==="circle"){const cx=el.getAttribute("cx"),cy=el.getAttribute("cy");return `<text class="pl" data-x="${cx}" x="${cx}" y="${cy}">${t}</text>`;}
+      const el=paths[s];if(el.tagName==="circle"){const cx=el.getAttribute("cx"),cy=el.getAttribute("cy");
+        if(t.img)return `<image href="${t.img}" data-x="${cx}" data-y="${cy}" preserveAspectRatio="none"/>`;
+        return `<text class="pl" data-x="${cx}" x="${cx}" y="${cy}">${t}</text>`;}
       const b=paths[s].getBBox();let cx=b.x+b.width/2,cy=b.y+b.height/2;
+      if(el.classList.contains("line")){const v=el.querySelector(".v"),q=v.getPointAtLength(v.getTotalLength()*.5);cx=q.x;cy=q.y;}
+      if(t.img){if(s==="Russland")cx-=b.width*.3,cy+=b.height*.15;if(s==="Norwegen")cx-=b.width*.25,cy+=b.height*.3;
+        const w=Math.min(b.width*.75,b.height*.75*4/3,90),h=w*.75;return `<image class="fl" href="${t.img}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;}
       if(s==="Florida")cx+=b.width*.2;if(s==="Michigan")cx+=b.width*.15,cy+=b.height*.2;if(s==="Louisiana")cx-=b.width*.15;
       if(s==="Brandenburg")cx-=b.width*.3,cy+=b.height*.15;if(s==="Niedersachsen")cy+=b.height*.15;
-      const fs=Math.max(5,Math.min(topic==="bl"?30:13,b.width/2.6));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
+      let fs=Math.min(bt()==="bl"?30:["at","ch"].includes(bt())?22:13,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
     scale();}
-  function labelData(){return [...lblG.children].map(e=>[+e.getAttribute("x"),+e.getAttribute("y"),e.dataset.fs?+e.dataset.fs:0,e.textContent]);}
-  return {load,get paths(){return paths},reset:()=>set(FULL),labels,labelData};}
+  function labelData(){return [...lblG.children].filter(e=>e.tagName==="text").map(e=>[+e.getAttribute("x"),+e.getAttribute("y"),e.dataset.fs?+e.dataset.fs:0,e.textContent]);}
+  function ensure(s){const b=paths[s].getBBox(); // make sure the item is visible
+    if(b.x<vb[0]||b.y<vb[1]||b.x+b.width>vb[0]+vb[2]||b.y+b.height>vb[1]+vb[3])set(FULL);}
+  return {load,get paths(){return paths},reset:()=>set(FULL),labels,labelData,ensure};}
 
 // ---------- shared ----------
 let mode=0,timer=null,t0=0,quitFn=null;
@@ -171,48 +309,79 @@ $("pname").addEventListener("input",()=>store.set("name",$("pname").value.trim()
 function renderBest(){const N=TP.items.length,b1=store.get(bestKey(1),null),b2=store.get(bestKey(2),null),p=[];
   if(b1)p.push(L("best1")(`${b1.n}/${N} · ${fmt(b1.t)}`));
   if(b2)p.push(L("best2")(`${b2.n}/${N} · ${fmt(b2.t)}`));
+  const b3=store.get(bestKey(3),null);if(b3)p.push(L("best3")(`${b3.n}/${N} · ${fmt(b3.t)}`));
   $("best").textContent=p.join(" · ");}
 document.querySelectorAll("[data-quit]").forEach(b=>b.onclick=()=>$("confirm").classList.add("on"));
 $("cno").onclick=()=>$("confirm").classList.remove("on");
 $("cyes").onclick=()=>{$("confirm").classList.remove("on");quitFn&&quitFn();};
 
 // ---------- start screen ----------
-function topicButtons(){$("topics").innerHTML=Object.entries(T).map(([k,t])=>`<button data-t="${k}" role="radio">${t.tx[lang].label}</button>`).join("");}
+function topicButtons(){const b=Object.entries(T).filter(([k,t])=>!t.base&&!t.group).map(([k,t])=>`<button data-t="${k}" role="radio">${t.tx[lang].label}</button>`);
+  b.splice(3,0,`<button data-t="w_${T["w_"+store.get("wcont","")]?store.get("wcont",""):"af"}" data-g="world" role="radio">${lang==="en"?"World":"Welt"}</button>`);
+  $("topics").innerHTML=b.join("");}
 function setTopic(k){topic=T[k]?k:"us";TP=T[topic];Object.assign(TP,TP.tx[lang]);store.set("topic",topic);
-  for(const b of $("topics").children){const on=b.dataset.t===topic;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);}
+  if(TP.group)store.set("wcont",TP.cont);
+  for(const b of $("topics").children){const on=b.dataset.g?!!TP.group:b.dataset.t===bt();b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
+    if(b.dataset.g&&TP.group)b.dataset.t=bt();}
+  $("conts").hidden=!TP.group;
+  if(TP.group)$("conts").innerHTML=Object.keys(CONT).map(c=>{const k="w_"+c+(TP.v?"_"+TP.v:"");return `<button data-t="${k}" role="radio" aria-checked="${TP.cont===c}" class="${TP.cont===c?"on":""}">${CONTB[c][lang==="en"?1:0]}</button>`;}).join("");
+  const vs=Object.entries(T).filter(([k,t])=>k===bt()||t.base===bt());
+  $("variants").hidden=vs.length<2;
+  $("variants").innerHTML=vs.map(([k,t])=>`<button data-t="${k}" role="radio" aria-checked="${k===topic}" class="${k===topic?"on":""}">${t.tx[lang].vlabel}</button>`).join("");
   $("stitle").textContent=TP.title;$("sintro").textContent=TP.intro+" "+L("sub");
-  $("m1t").textContent=L("m1t")(TP.noun,TP.hint);
-  $("m2t").textContent=L("m2t")(TP.kind==="point");
+  $("m1t").textContent=TP.plate?L("m1k"):TP.flag?L("m1f"):L("m1t")(TP.noun,TP.hint);
+  $("m2t").textContent=TP.plate?L("m2kt"):TP.flag?L("m2f"):TP.cap?L("m2c"):L("m2t")(TP.kind==="point");
+  $("m3t").textContent=TP.plate?L("m3kt"):TP.flag?L("m3f"):TP.cap?L("m3c"):L("m3t");
+  $("m2").querySelector("b").textContent=mName(2);
   $("credit").textContent=TP.credit;
-  const sm=$("startmap");sm.setAttribute("viewBox",TP.vb.join(" "));drawMap(sm,TP,"");
-  sm.classList.toggle("tall",TP.vb[3]>TP.vb[2]*.9);sm.classList.toggle("dimbg",TP.kind==="shape");
+  const MT=TP.mapT||TP,sm=$("startmap");sm.setAttribute("viewBox",MT.vb.join(" "));drawMap(sm,MT,"");
+  sm.classList.toggle("tall",MT.vb[3]>MT.vb[2]*.9);sm.classList.toggle("dimbg",MT.kind==="shape");
   buildKeys();renderBest();}
-$("topics").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(k);});
+$("topics").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(TP.v&&T[k+"_"+TP.v]?k+"_"+TP.v:k);});
+$("variants").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(k);});
+$("conts").addEventListener("click",e=>{const k=e.target.dataset.t;if(k)setTopic(k);});
 
 // ---------- variant 1: type ----------
 const m1=makeMap($("g1map"),null);
-let found=new Set();
-function g1start(){mode=1;found=new Set();m1.load(TP);m1.labels({});
+let found=new Set(),fq=[],fi=0,fwrong={};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const canVib=typeof navigator.vibrate==="function";
+const vib=()=>{if(canVib&&store.get("vib",true))try{navigator.vibrate(35)}catch(e){}};
+function g1start(){mode=1;found=new Set();fwrong={};m1.load(TP);m1.labels({});
   $("g1N").textContent=TP.items.length;$("g1n").textContent=0;$("g1t").textContent="0:00";$("g1in").value="";
   $("g1in").placeholder=TP.ph;renderList(null);
-  $("g1fb").className="fb info";$("g1fb").textContent=L("tipfast");
+  $("g1fb").className="fb info";$("g1fb").textContent=TP.flag?"":L("tipfast");
+  $("g1ask").hidden=!TP.flag;if(TP.flag){fq=shuffle([...TP.items]);fi=0;showFlag();}
   show("g1");m1.reset();startTimer("g1t");quitFn=g1end;setTimeout(()=>$("g1in").focus(),50);}
+function showFlag(){$("g1flag").src=FLAG[fq[fi]];$("g1k").textContent=`${fi+1}/${fq.length}`;}
+function nextFlag(){fi++;if(fi>=fq.length)g1end();else showFlag();}
 function renderList(fresh,missing){
   const all=[...found].map(s=>[s,s===fresh?"new":""]);
+  if(TP.flag)for(const s of Object.keys(fwrong))all.push([s,"miss"]);
   if(missing)for(const s of missing)all.push([s,"miss"]);
   all.sort((a,b)=>byNm(a[0],b[0]));let F="",h="";
-  for(const [s,c] of all){const n=nm(s);if(n[0]!==F){F=n[0];h+=`<div class="letter">${F}</div>`;}h+=`<span class="chip ${c}">${n}</span>`;}
+  for(const [s,c] of all){const n=nmL(s);if(n[0]!==F){F=n[0];h+=`<div class="letter">${F}</div>`;}h+=`<span class="chip ${c}">${n}</span>`;}
   $("g1list").innerHTML=h;}
-function take(s){found.add(s);m1.paths[s].classList.add("found");$("g1n").textContent=found.size;renderList(s);
-  if(TP.kind==="point")m1.labels(Object.fromEntries([...found].map(x=>[x,nm(x)])));
-  $("g1in").value="";if(found.size===TP.items.length)g1end();}
+function take(s){found.add(s);m1.paths[s].classList.add("found");$("g1n").textContent=found.size;renderList(s);vib();
+  if(TP.kind==="point"||TP.kind==="geo")m1.labels(Object.fromEntries([...found].map(x=>[x,nm(x)])));
+  $("g1in").value="";if(TP.flag)nextFlag();else if(found.size===TP.items.length)g1end();}
 function g1try(live){const v=$("g1in").value;const s=match(v,live);const fb=$("g1fb");
   if(!s){if(!live&&norm(v).length){fb.className="fb bad";fb.textContent=L("unknown")(v.trim());}return;}
+  if(TP.flag){const want=fq[fi];
+    if(s===want){fb.className="fb ok";fb.textContent=`${nmS(s)} ✓`;take(s);}
+    else if(!live){fwrong[want]=s;m1.paths[want].classList.add("miss");fb.className="fb bad";fb.textContent=L("fwrong")(v.trim(),nmS(want));
+      $("g1in").value="";renderList(null);nextFlag();}
+    return;}
   if(found.has(s)){fb.className="fb info";fb.textContent=L("have")(nm(s));$("g1in").value="";return;}
   fb.className="fb ok";fb.textContent=norm(v)===norm(nm(s))?`${nm(s)} ✓`:L("counts")(v.trim(),nm(s));take(s);}
 $("g1in").addEventListener("input",()=>g1try(true));
 $("g1form").addEventListener("submit",e=>{e.preventDefault();g1try(false);$("g1in").focus();});
-function g1end(){clearInterval(timer);const t=secs();const miss=TP.items.filter(s=>!found.has(s)).sort(byNm).map(nm);
+$("g1skip").onclick=()=>{if(mode!==1||!TP.flag)return;const want=fq[fi];fwrong[want]=null;m1.paths[want].classList.add("miss");
+  $("g1fb").className="fb info";$("g1fb").textContent=L("fskip")(nmS(want));$("g1in").value="";renderList(null);nextFlag();$("g1in").focus();};
+function g1end(){clearInterval(timer);const t=secs();
+  if(TP.flag){const miss=Object.keys(fwrong).map(s=>L("fmiss")(nmS(s),fwrong[s]&&nmS(fwrong[s])));
+    finish({mode:1,n:found.size,t,miss,colors:Object.fromEntries(TP.items.map(s=>[s,found.has(s)?"ok":s in fwrong?"miss":"none"]))});return;}
+  const miss=TP.items.filter(s=>!found.has(s)).sort(byNm).map(nmL);
   finish({mode:1,n:found.size,t,miss,colors:Object.fromEntries(TP.items.map(s=>[s,found.has(s)?"ok":"miss"]))});}
 
 // ---------- variant 2: tap, pick the name ----------
@@ -223,56 +392,119 @@ function g2start(){mode=2;guess={};cur=null;m2.load(TP);m2.labels({});
 function g2count(){const n=Object.keys(guess).length,N=TP.items.length;$("g2n").textContent=n;
   $("g2fb").className="fb info";$("g2fb").textContent=n===N?L("allset"):n?L("again2"):L("start2")(TP.kind==="point");
   $("g2done").classList.toggle("pri",n===N);}
-function paint2(){for(const [k,p] of Object.entries(m2.paths))p.setAttribute("class","st"+(p.tagName==="circle"?" pt":"")+(k===cur?" show":guess[k]?" set":""));}
+function paint2(){for(const [k,p] of Object.entries(m2.paths))p.setAttribute("class",(p.dataset.c||"st"+(p.tagName==="circle"?" pt":""))+(k===cur?" show":guess[k]?" set":""));}
 function tap2(s){if(mode!==2)return;cur=s;paint2();
   const used=new Set(Object.values(guess));
   const left=TP.items.filter(n=>!used.has(n)||n===guess[s]).sort(byNm);
-  $("pkhead").textContent=guess[s]?L("cur")(nm(guess[s])):TP.q;
-  $("pkclear").hidden=!guess[s];$("pkfilter").value="";
-  $("pklist").innerHTML=left.map(n=>`<button data-n="${n}" class="${n===guess[s]?"pri":""}">${nm(n)}</button>`).join("");
+  $("pkhead").textContent=TP.flag?L("flagof")(nmS(s)):TP.cap?L("capof")(nmS(s))+(guess[s]?" · "+L("cur")(nm(guess[s])):""):guess[s]?L("cur")(nm(guess[s])):TP.q;
+  $("pkclear").hidden=!guess[s];$("pkfilter").value="";$("pkfilter").hidden=!!TP.flag;$("pklist").classList.toggle("flags",!!TP.flag);
+  $("pklist").innerHTML=left.map(n=>`<button data-n="${n}" class="${n===guess[s]?"pri":""}">${TP.flag?`<img src="${FLAG[n]}" alt="">`:nm(n)}</button>`).join("");
   $("picker").classList.add("on");$("pklist").scrollTop=0;}
 function closePick(){$("picker").classList.remove("on");cur=null;paint2();}
-const lab2=()=>m2.labels(Object.fromEntries(Object.entries(guess).map(([k,n])=>[k,TP.kind==="point"?nm(n):TP.abbr[n]])));
-$("pklist").addEventListener("click",e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n||!cur)return;
+const lab2=()=>m2.labels(Object.fromEntries(Object.entries(guess).map(([k,n])=>[k,TP.flag?{img:FLAG[n]}:TP.kind!=="shape"||TP.cap?nm(n):TP.abbr[n]])));
+$("pklist").addEventListener("click",e=>{const bn=e.target.closest&&e.target.closest("button[data-n]");const n=bn&&bn.dataset.n;if(!n||!cur)return;
   guess[cur]=n;lab2();g2count();closePick();});
 $("pkclear").onclick=()=>{delete guess[cur];lab2();g2count();closePick();};
 $("pkclose").onclick=closePick;
 $("picker").addEventListener("click",e=>{if(e.target.id==="picker")closePick();});
 $("pkfilter").addEventListener("input",()=>{const q=norm($("pkfilter").value);
-  for(const b of $("pklist").children)b.hidden=q&&!norm(b.dataset.n).includes(q)&&!norm(nm(b.dataset.n)).includes(q);});
+  for(const b of $("pklist").children)b.hidden=q&&!(!TP.cap&&norm(b.dataset.n).includes(q))&&!norm(nm(b.dataset.n)).includes(q);});
 $("g2done").onclick=()=>{if(Object.keys(guess).length<TP.items.length)$("confirm").classList.add("on");else g2end();};
 function g2end(){clearInterval(timer);closePick();const t=secs();
   const ok=TP.items.filter(s=>guess[s]===s).length;
-  const mix=TP.items.filter(s=>guess[s]&&guess[s]!==s).map(s=>L("mix")(nm(s),nm(guess[s])));
-  const open=TP.items.filter(s=>!guess[s]).sort(byNm).map(nm);
-  finish({mode:2,n:ok,t,done:Object.keys(guess).length,miss:[],mix,open,lbl:TP.kind==="shape"?m2.labelData():null,
+  const mix=TP.items.filter(s=>guess[s]&&guess[s]!==s).map(s=>TP.flag?L("mixf")(nmS(s),nmS(guess[s])):TP.cap?L("mixc")(nmS(s),nm(guess[s]),nm(s)):L("mix")(nm(s),nm(guess[s])));
+  const open=TP.items.filter(s=>!guess[s]).sort(byNm).map(TP.flag?nmS:nmL);
+  finish({mode:2,n:ok,t,done:Object.keys(guess).length,miss:[],mix,open,lbl:TP.kind==="shape"&&!TP.flag?m2.labelData():null,
     colors:Object.fromEntries(TP.items.map(s=>[s,guess[s]===s?"ok":guess[s]?"miss":"none"]))});}
+
+// ---------- variant 3: a name is shown, tap the right spot ----------
+const m3=makeMap($("g3map"),tap3);
+let q3=[],i3=0,ok3=new Set(),bad3={},lock3=false;
+function g3start(){mode=3;q3=shuffle([...TP.items]);i3=0;ok3=new Set();bad3={};lock3=false;m3.load(TP);m3.labels({});
+  $("g3N").textContent=TP.items.length;$("g3n").textContent=0;$("g3t").textContent="0:00";
+  $("g3fb").className="fb info";$("g3fb").textContent="";show("g3");m3.reset();startTimer("g3t");quitFn=g3end;ask3();}
+function ask3(){const s=q3[i3];$("g3k").textContent=`${i3+1}/${q3.length}`;
+  $("g3lab").textContent=TP.flag?L("whereflag"):L("where");$("g3q").textContent=TP.flag?"":nm(s)+"?";
+  $("g3img").hidden=!TP.flag;if(TP.flag)$("g3img").src=FLAG[s];}
+const lab3=extra=>m3.labels(Object.assign(TP.kind==="point"?Object.fromEntries([...ok3,...Object.keys(bad3)].map(x=>[x,nm(x)])):{},extra||{}));
+function next3(d){lock3=true;setTimeout(()=>{if(mode!==3)return;lock3=false;i3++;if(i3>=q3.length)g3end();else ask3();},d);}
+function tap3(t){if(mode!==3||lock3)return;const s=q3[i3],fb=$("g3fb");
+  if(t===s){ok3.add(s);m3.paths[s].classList.add("found");$("g3n").textContent=ok3.size;vib();
+    fb.className="fb ok";fb.textContent=L("right");lab3();next3(250);return;}
+  bad3[s]=t;const pt=m3.paths[t],ps=m3.paths[s];pt.classList.add("wrong");ps.classList.add("show");m3.ensure(s);
+  lab3({[s]:TP.kind==="point"?nm(s):nmS(s)});
+  fb.className="fb bad";fb.textContent=L("wrong3")(nmS(t),TP.cap?nmL(s):nmS(s));
+  lock3=true;setTimeout(()=>{pt.classList.remove("wrong");ps.classList.remove("show");ps.classList.add("miss");if(mode===3)lab3();next3(0);},1700);}
+function g3end(){clearInterval(timer);const t=secs();
+  const miss=Object.entries(bad3).map(([s,x])=>L("miss3")(TP.flag?L("flagn")(nmS(s)):TP.cap?nmL(s):nm(s),nmS(x)));
+  finish({mode:3,n:ok3.size,t,done:ok3.size+miss.length,miss,colors:Object.fromEntries(TP.items.map(s=>[s,ok3.has(s)?"ok":s in bad3?"miss":"none"]))});}
+
+// ---------- license plate game (modes 1-3) ----------
+const mk=makeMap($("gkmap"),kTap);
+let kq=[],ki=0,kok=new Set(),kbad={},klock=false,kmode=0;
+function kStart(m){mode=4;kmode=m;TP.items=shuffle([...TP.pool]).slice(0,20);kq=TP.items;ki=0;kok=new Set();kbad={};klock=false;
+  $("gkN").textContent=kq.length;$("gkn").textContent=0;$("gkt").textContent="0:00";$("gkfb").className="fb info";$("gkfb").textContent="";
+  $("gkform").hidden=m!==1;$("gkopts").hidden=m!==2;$("gkmap").hidden=m!==3;$("gklab").textContent=L(m===3?"kwhere":"kwhat");$("gkin").placeholder=TP.ph;
+  $("gk").classList.toggle("withmap",m===3);show("gk");if(m===3){mk.load(T.bl);mk.labels({});mk.reset();}
+  startTimer("gkt");quitFn=kEnd;kAsk();if(m===1)setTimeout(()=>$("gkin").focus(),50);}
+function kAsk(){const c=kq[ki];$("gkplate").textContent=c;$("gkk").textContent=`${ki+1}/${kq.length}`;$("gkin").value="";
+  if(kmode===2){const opts=[c],used=new Set([KZ[c].p]);const all=Object.keys(KZ);
+    while(opts.length<4){const o=all[Math.floor(Math.random()*all.length)];if(!used.has(KZ[o].p)){used.add(KZ[o].p);opts.push(o);}}
+    $("gkopts").innerHTML=shuffle(opts).map(o=>`<button data-k="${o}">${KZ[o].p}</button>`).join("");}}
+function kNext(d){klock=true;setTimeout(()=>{if(mode!==4)return;klock=false;ki++;if(ki>=kq.length)kEnd();else kAsk();},d);}
+function kRight(c){kok.add(c);$("gkn").textContent=kok.size;vib();$("gkfb").className="fb ok";$("gkfb").textContent=L("kright")(c,kzName(c));}
+function kWrong(c,x){kbad[c]=x;$("gkfb").className="fb bad";$("gkfb").textContent=L("kwrong")(c,kzName(c));}
+function kCheck(v,c,live){const q=norm(v);if(!q)return false;const keys=[KZ[c].p,...KZ[c].acc].map(norm);if(keys.includes(q))return true;if(live)return false;
+  const tol=q.length<=4?0:q.length<=6?1:q.length<=10?2:3;return keys.some(k=>dist(q,k)<=tol);}
+$("gkin").addEventListener("input",()=>{if(mode!==4||kmode!==1||klock)return;const c=kq[ki];if(kCheck($("gkin").value,c,true)){kRight(c);kNext(0);}});
+$("gkform").addEventListener("submit",e=>{e.preventDefault();if(mode!==4||klock)return;const c=kq[ki],v=$("gkin").value.trim();if(!v)return;
+  if(kCheck(v,c))kRight(c);else kWrong(c,v);kNext(0);$("gkin").focus();});
+$("gkskip").onclick=()=>{if(mode!==4||klock)return;kWrong(kq[ki],null);kNext(0);$("gkin").focus();};
+$("gkopts").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b||mode!==4||klock)return;const c=kq[ki];
+  for(const o of $("gkopts").children)o.classList.add(o.dataset.k===c?"right":o===b?"wrong":"off");
+  if(b.dataset.k===c){kRight(c);kNext(600);}else{kWrong(c,KZ[b.dataset.k].p);kNext(1600);}});
+function kTap(st){if(mode!==4||kmode!==3||klock)return;const c=kq[ki],want=KZ[c].st,pt=mk.paths[st],pw=mk.paths[want];
+  if(st===want){kRight(c);pt.classList.add("found");mk.labels({[st]:c});setTimeout(()=>{pt.classList.remove("found");mk.labels({});},600);kNext(600);return;}
+  kbad[c]=nmS(st);pt.classList.add("wrong");pw.classList.add("show");mk.labels({[want]:nmS(want)});
+  $("gkfb").className="fb bad";$("gkfb").textContent=L("kwrong3")(c,kzName(c),nmS(want));
+  setTimeout(()=>{pt.classList.remove("wrong");pw.classList.remove("show");mk.labels({});},1800);kNext(1800);}
+function kEnd(){clearInterval(timer);const t=secs();
+  const miss=Object.entries(kbad).map(([c,x])=>L("kmiss")(c,kzName(c),x));
+  finish({mode:kmode,plate:true,n:kok.size,t,done:kok.size+miss.length,miss,colors:{},codes:kq.map(c=>[c,kok.has(c)?"ok":c in kbad?"miss":"none"])});}
 
 // ---------- result / scorecard ----------
 let last=null;
 function finish(r){mode=0;last=r;const name=$("pname").value.trim(),N=TP.items.length;
   const key=bestKey(r.mode),b=store.get(key,null);const better=!b||r.n>b.n||(r.n===b.n&&r.t<b.t);
   const record=better&&(r.mode===1||r.done===N);if(record)store.set(key,{n:r.n,t:r.t});renderBest();
-  const modeTxt=TP.label+" · "+L(r.mode===1?"m1":"m2");
+  const modeTxt=TP.label+" · "+mName(r.mode);
   $("rtitle").textContent=r.n===N?L("perfect")(N):r.n>=N*.8?L("great"):r.n>=N/2?L("good"):L("result");
-  const sub=r.mode===1?L("sub1")(TP.noun,fmt(r.t)):L("sub2")(fmt(r.t));
+  const sub=r.mode===1&&!TP.flag&&!TP.plate?L("sub1")(TP.noun,fmt(r.t)):r.mode===2?L("sub2")(fmt(r.t)):L("sub3")(fmt(r.t));
   $("rtext").textContent=`Geo-Quiz: ${modeTxt}${name?" · "+name:""}\n${r.n}/${N} ${sub}${record&&b?"\n"+L("record"):""}`;
-  $("rmissed").textContent=r.mode===1?(r.miss.length?L("missing")+r.miss.join(", "):""):
+  $("rmissed").textContent=r.plate?(r.miss.length?L("wrongs")(r.miss.length)+r.miss.join(" · "):L("nomix")):r.mode===1?(r.miss.length?(TP.flag?L("wrongs")(r.miss.length):L("missing"))+r.miss.join(", "):""):
+    r.mode===3?(r.miss.length?L("mixes")(r.miss.length)+r.miss.join(" · ")+".":L("nomix")):
     [r.mix.length?L("mixes")(r.mix.length)+r.mix.join(" · ")+".":L("nomix"),r.open.length?L("open")+r.open.join(", "):""].filter(Boolean).join("\n\n");
   $("rimg").src=card(r,name,modeTxt,sub,N);show("res");}
 function card(r,name,modeTxt,sub,N){
   const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   x.fillStyle="#1f4ed8";x.fillRect(0,0,W,H);
   x.fillStyle="#fff";x.font="800 64px Archivo, Inter, sans-serif";x.fillText("Geo-Quiz",64,120);
-  const tall=TP.vb[3]>TP.vb[2];
+  const tall=!r.plate&&TP.vb[3]>TP.vb[2];
   x.font="600 34px Inter, sans-serif";x.globalAlpha=.85;
   const ml=tall?modeTxt.split(" · "):[modeTxt];ml.forEach((t,i)=>x.fillText(t,64,176+i*44));
   if(name){x.font="600 30px Inter, sans-serif";x.fillText(name,64,176+ml.length*44+2);}x.globalAlpha=1;
   x.font="800 200px Archivo, Inter, sans-serif";x.fillText(String(r.n),56,440);
   const nw=x.measureText(String(r.n)).width;x.font="800 80px Archivo, Inter, sans-serif";x.globalAlpha=.7;x.fillText("/"+N,72+nw,440);x.globalAlpha=1;
   x.font="600 34px Inter, sans-serif";x.fillText(sub,64,496);
-  // map box: below on wide maps, right side on tall maps
   let box=[48,510,984,520];
+  if(r.plate){x.fillStyle="#fff";roundRect(x,...box,28);x.fill();
+    const cols=4,pw=212,ph=74,gx=(box[2]-cols*pw)/(cols+1),rows=Math.ceil(r.codes.length/cols),gy=(box[3]-rows*ph)/(rows+1);
+    r.codes.forEach(([c,st],i)=>{const px=box[0]+gx+(i%cols)*(pw+gx),py=box[1]+gy+Math.floor(i/cols)*(ph+gy);
+      x.fillStyle={ok:"#17a05d",miss:"#e5483b",none:"#c4cad6"}[st];roundRect(x,px-5,py-5,pw+10,ph+10,14);x.fill();
+      x.fillStyle="#fff";roundRect(x,px,py,pw,ph,9);x.fill();x.fillStyle="#1f4ed8";x.fillRect(px,py,30,ph);
+      x.fillStyle="#141821";x.font="800 44px Archivo, Inter, sans-serif";x.textAlign="center";x.fillText(c,px+30+(pw-30)/2,py+ph/2+16);x.textAlign="left";});
+  }else{
+  // map box: below on wide maps, right side on tall maps
   if(tall){const bw=476,bh=(bw-48)/TP.vb[2]*TP.vb[3]+48;box=[W-56-bw,(H-bh)/2,bw,bh];}
   x.fillStyle="#fff";roundRect(x,...box,28);x.fill();
   const [VX,VY,VW,VH]=TP.vb,s=Math.min((box[2]-48)/VW,(box[3]-48)/VH);
@@ -280,24 +512,31 @@ function card(r,name,modeTxt,sub,N){
   const col={ok:"#17a05d",miss:"#e5483b",none:"#c4cad6"};
   x.lineWidth=1.2/s*.9;x.strokeStyle="#fff";x.lineJoin="round";
   x.fillStyle="#e7eaf0";for(const d of TP.bg||[]){const p=new Path2D(d);x.fill(p);x.stroke(p);}
-  if(TP.kind==="shape"){const dots=TP.dots||{};
+  if(TP.kind==="geo"){const G=TP.geo,base={sea:"#cfe0f3",mtn:"#d8cdb8",lake:"#cfe0f3",riv:"#7aa7d6"},cc=st=>r.colors[st]==="none"?base[G[st].c]:col[r.colors[st]];
+    for(const st of TP.items.filter(k=>G[k].c==="sea")){const p=new Path2D(G[st].d);x.fillStyle=cc(st);x.fill(p);}
+    x.fillStyle="#e7eaf0";for(const d of TP.bg){const p=new Path2D(d);x.fill(p);x.stroke(p);}
+    for(const st of TP.items){const g=G[st];if(g.c==="sea")continue;
+      if(g.t==="a"){const p=new Path2D(g.d);x.fillStyle=cc(st);x.fill(p);}
+      else if(g.t==="l"){const p=new Path2D(g.d);x.save();x.strokeStyle=cc(st);x.lineWidth=(r.colors[st]==="none"?2:3.2)/s;x.stroke(p);x.restore();}
+      else{x.beginPath();x.moveTo(g.x,g.y-9/s*1.6);x.lineTo(g.x+8/s*1.6,g.y+6/s*1.6);x.lineTo(g.x-8/s*1.6,g.y+6/s*1.6);x.closePath();x.fillStyle=cc(st)==="#d8cdb8"?"#8a7a5c":cc(st);x.fill();}}}
+  else if(TP.kind==="shape"){const dots=TP.dots||{};
     for(const st of TP.items){const p=new Path2D(TP.shapes[st]);x.fillStyle=dots[st]?"#e7eaf0":col[r.colors[st]];x.fill(p);x.stroke(p);}
     x.lineWidth=1.5/s;for(const [st,[dx,dy]] of Object.entries(dots)){x.beginPath();x.arc(dx,dy,6/s*1.6,0,7);x.fillStyle=col[r.colors[st]];x.fill();x.stroke();}
     if(r.lbl){x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
-      for(const [lx,ly,fs,t] of r.lbl){if(!fs)continue;x.font=`700 ${Math.min(topic==="bl"?26:16,fs*1.5)}px Inter, sans-serif`;x.fillText(t,lx,ly);}x.textAlign="left";x.textBaseline="alphabetic";}}
+      for(const [lx,ly,fs,t] of r.lbl){if(!fs)continue;x.font=`700 ${Math.min(bt()==="bl"?26:["at","ch"].includes(bt())?20:16,fs*1.5)}px Inter, sans-serif`;x.fillText(t,lx,ly);}x.textAlign="left";x.textBaseline="alphabetic";}}
   else{const rr=(N>40?4.5:6)/s*1.8;x.strokeStyle="#fff";x.lineWidth=1.5/s;
     for(const st of TP.items){x.beginPath();x.arc(CITY[st][0],CITY[st][1],rr,0,7);x.fillStyle=col[r.colors[st]];x.fill();x.stroke();}}
-  x.restore();
+  x.restore();}
   x.font="400 24px Inter, sans-serif";x.fillStyle="#ffffffcc";
   x.fillText(new Date().toLocaleDateString(lang==="en"?"en-GB":"de-DE"),64,1040);
-  const l1=L("lg1"),l2=L("lg2"),lg=r.mode===1?[["#17a05d",l1[0]],["#e5483b",l1[1]]]:[["#17a05d",l2[0]],["#e5483b",l2[1]],["#c4cad6",l2[2]]];
+  const l1=L(r.mode===1&&!TP.flag&&!TP.plate?"lg1":"lg3"),l2=L("lg2"),lg=r.mode!==2||r.plate?[["#17a05d",l1[0]],["#e5483b",l1[1]]]:[["#17a05d",l2[0]],["#e5483b",l2[1]],["#c4cad6",l2[2]]];
   if(tall){let ly=580;for(const [cc,t] of lg){x.fillStyle=cc;x.fillRect(64,ly-18,22,22);x.fillStyle="#ffffffcc";x.fillText(t,98,ly);ly+=40;}}
   else{let lx=W-64;x.textAlign="right";for(const [cc,t] of [...lg].reverse()){x.fillText(t,lx,1062);lx-=x.measureText(t).width+12;x.fillStyle=cc;x.fillRect(lx-20,1044,20,20);x.fillStyle="#ffffffcc";lx-=40;}x.textAlign="left";}
   return c.toDataURL("image/png");}
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
 $("rcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("rtext").textContent);$("rcopy").textContent=L("copied");}
   catch(e){$("rcopy").textContent=L("copyfail");}setTimeout(()=>$("rcopy").textContent=L("copyres"),2500);};
-$("ragain").onclick=()=>last&&last.mode===1?g1start():g2start();
+$("ragain").onclick=()=>last&&(last.plate?kStart(last.mode):[null,g1start,g2start,g3start][last.mode]());
 $("rhome").onclick=()=>show("start");
 // ---------- share the app ----------
 let TOP=true;try{TOP=window.top===window.self}catch(e){TOP=false}
@@ -312,7 +551,7 @@ $("infob").onclick=()=>$("info").classList.add("on");
 $("infoclose").onclick=()=>$("info").classList.remove("on");
 $("info").addEventListener("click",e=>{if(e.target.id==="info")$("info").classList.remove("on");});
 $("wipe").onclick=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith("usq_"))localStorage.removeItem(k);}catch(e){}
-  $("pname").value="";renderBest();$("wipe").textContent=L("wiped");};
+  $("pname").value="";renderBest();applyTheme();vibLabel();$("wipe").textContent=L("wiped");};
 function shareLinks(){$("shwa").href="https://wa.me/?text="+encodeURIComponent(L("shtxt")+" "+APP);
 $("shtg").href="https://t.me/share/url?url="+encodeURIComponent(APP)+"&text="+encodeURIComponent(L("shtxt"));}
 const openShare=()=>$("share").classList.add("on");
@@ -323,7 +562,14 @@ $("shclose").onclick=()=>$("share").classList.remove("on");
 $("share").addEventListener("click",e=>{if(e.target.id==="share")$("share").classList.remove("on");});
 $("shcopy").onclick=async()=>{try{await navigator.clipboard.writeText(APP);$("shcopy").textContent=L("copied");}
   catch(e){$("shcopy").textContent=L("linkfail");}setTimeout(()=>$("shcopy").textContent=L("copylink"),2500);};
-$("m1").onclick=g1start;$("m2").onclick=g2start;
+$("m1").onclick=()=>TP.plate?kStart(1):g1start();$("m2").onclick=()=>TP.plate?kStart(2):g2start();$("m3").onclick=()=>TP.plate?kStart(3):g3start();
+// ---------- theme and vibration ----------
+function applyTheme(){const t=store.get("theme","auto");if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  $("themeb").textContent=L("th_"+t);}
+$("themeb").onclick=()=>{const o=["auto","light","dark"];store.set("theme",o[(o.indexOf(store.get("theme","auto"))+1)%3]);applyTheme();};
+$("vibb").hidden=!canVib;
+const vibLabel=()=>$("vibb").textContent=L(store.get("vib",true)?"vibon":"viboff");
+$("vibb").onclick=()=>{store.set("vib",!store.get("vib",true));vibLabel();vib();};
 // ---------- language ----------
 function setLang(l){lang=l==="en"?"en":"de";document.documentElement.lang=lang;
   for(const e of document.querySelectorAll("[data-i]"))e.textContent=L(e.dataset.i);
@@ -332,7 +578,7 @@ function setLang(l){lang=l==="en"?"en":"de";document.documentElement.lang=lang;
   for(const e of document.querySelectorAll("[data-ialt]"))e.alt=L(e.dataset.ialt);
   for(const e of document.querySelectorAll('[data-z="reg"]'))e.textContent=rl((T[topic].regions||[])[+e.dataset.r]||{label:"|"});
   for(const e of document.querySelectorAll("[data-lang]"))e.hidden=e.dataset.lang!==lang;
-  shareLinks();topicButtons();setTopic(topic);}
+  shareLinks();topicButtons();setTopic(topic);applyTheme();vibLabel();}
 $("langb").onclick=()=>{const l=lang==="de"?"en":"de";store.set("lang",l);setLang(l);};
 topic=T[store.get("topic","us")]?store.get("topic","us"):"us";
 setLang(store.get("lang",null)||((navigator.language||"").toLowerCase().startsWith("de")?"de":"en"));

@@ -1,6 +1,6 @@
 # Geo-Quiz: USA, Europa und Deutschland
 
-Ein Geografie-Quiz fürs Handy: US-Bundesstaaten, Länder Europas, deutsche Bundesländer und Großstädte. Eintippen oder Karte beschriften, auf Deutsch und Englisch, mit Scorecard zum Teilen. Läuft offline, sobald die Seite einmal geöffnet wurde, und lässt sich auf den Homescreen legen.
+Ein Geografie-Quiz fürs Handy: US-Bundesstaaten, Länder Europas, die Welt nach Kontinenten, deutsche Bundesländer und Großstädte, jeweils auch mit Hauptstädten und Flaggen, außerdem Österreich, die Schweiz, Kfz-Kennzeichen sowie Flüsse, Gebirge und Meere. Eintippen, Karte beschriften oder Orte auf der Karte finden, auf Deutsch und Englisch, mit Scorecard zum Teilen und dunklem Modus. Läuft offline, sobald die Seite einmal geöffnet wurde, und lässt sich auf den Homescreen legen.
 
 Keine Cookies, kein Tracking, keine externen Server: Schriften, Karten und die QR-Bibliothek liegen im Repository. Quellen und Lizenzen stehen in [NOTICE.md](NOTICE.md) und in der App unter „Datenschutz & Lizenzen“.
 
