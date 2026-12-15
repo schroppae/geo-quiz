@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Geo-Quiz: USA, Europa und Deutschland</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="Ein Geografie-Quiz für das Handy zu den 50 US-Bundesstaaten, den Ländern Europas, den 16 deutschen Bundesländern und den deutschen Großstädten. Man tippt so viele Namen wie möglich ein, Tippfehler zählen, oder beschriftet eine zoombare Karte und sieht erst am Ende, was richtig war. Am Ende gibt es eine Scorecard zum Teilen. Karten-Ratespiel im Stil eines Länderquiz, auf Deutsch und Englisch spielbar.">
+<meta name="theme-color" content="#1f4ed8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Geo-Quiz">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2")}
+.info{max-width:560px!important;max-height:86vh;overflow-y:auto}
+.info h3{font:800 20px Archivo,Inter,sans-serif;margin:18px 0 6px}
+.info p,.info li{font-size:15px;line-height:1.5}
+.info ul{padding-left:18px;margin:6px 0}
+.info a{color:var(--blue)}
+.stored{font-size:13px;opacity:.8;margin-top:8px}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1320);--ink:light-dark(#141821,#eef1f6);--mute:light-dark(#5b6272,#9aa3b5);
+--blue:#1f4ed8;--blue2:light-dark(#e8eeff,#1a2547);
+--land:light-dark(#dfe3ea,#2b3346);--edge:light-dark(#ffffff,#0e1320);
+--ok:#17a05d;--bad:#e5483b;--hint:#f2a516;--sea:light-dark(#f3f6fb,#121a2b);
+--card:light-dark(#f4f6fa,#171f31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 16px;cursor:pointer;background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
+button.pri{background:var(--blue);color:#fff}
+button.ghost{background:transparent;border:2px solid var(--land)}
+input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border-radius:12px;border:2px solid var(--land);background:var(--bg);color:var(--ink);padding:0 14px}
+.screen{display:none;min-height:100%;flex-direction:column}
+.screen.on{display:flex}
+.pad{padding:16px max(16px,env(safe-area-inset-left)) 16px max(16px,env(safe-area-inset-right))}
+.wrap{max-width:1000px;margin:0 auto;width:100%}
+
+/* start */
+#start{background:var(--blue);color:#fff}
+#start .hero{padding-top:max(28px,env(safe-area-inset-top))}
+#start h1{font-size:clamp(36px,9vw,52px)}
+#start p{opacity:.9;max-width:34em}
+#start svg.map{width:100%;height:auto;display:block;margin:8px 0}
+#start svg.map path{fill:#ffffff2e;stroke:var(--blue);stroke-width:.8}
+#start svg.map circle{fill:#fff;stroke:var(--blue);stroke-width:1}
+#start svg.map.tall{max-height:46vh}
+#start svg.map.dimbg .bgs path{fill:#ffffff12}
+.langb{float:right;background:#ffffff1f;color:#fff;border:2px solid #ffffff55;min-height:40px;font-size:15px;margin-left:8px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.topics button{background:#ffffff1f;color:#fff;border:2px solid #ffffff44;border-radius:999px;min-height:40px;font-size:15px}
+.topics button.on{background:#fff;color:#1f4ed8;border-color:#fff}
+.bgs.dim .bg{fill:light-dark(#eceff4,#1a2131)}
+.bg{fill:var(--land);stroke:var(--edge);stroke-width:.7;vector-effect:non-scaling-stroke;pointer-events:none}
+.st.pt{fill:light-dark(#fff,#0e1320);stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.lbls text.pl{text-anchor:start;font-weight:600;paint-order:stroke;stroke:var(--sea);stroke-width:3px;stroke-linejoin:round}
+.modes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.mode{background:#fff;color:#141821;border-radius:18px;padding:18px;text-align:left;min-height:0;display:block;width:100%}
+.mode b{display:block;font:800 22px Archivo,sans-serif;margin-bottom:4px}
+.mode span{font-weight:400;color:#4a5160;font-size:15px}
+.name{display:flex;gap:8px;align-items:center;margin-top:16px}
+.name label{white-space:nowrap;font-weight:600}
+.name input{background:#ffffff1f;border-color:#ffffff55;color:#fff;min-height:44px;font-size:16px}
+.name input::placeholder{color:#ffffffaa}
+.best{font-size:14px;opacity:.85;margin-top:12px}
+.fine{font-size:13px;opacity:.7;margin-top:18px}
+.fine a{color:inherit}
+
+/* game bar */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--land);padding-top:max(8px,env(safe-area-inset-top))}
+.bar .row{display:flex;align-items:center;gap:10px;padding:0 12px 8px}
+.bar .row button{min-height:40px;padding:0 12px;font-size:15px}
+.stat{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.stat b{color:var(--ink);font:800 22px Archivo,sans-serif}
+.ask{padding:0 12px 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ask .lab{color:var(--mute);font-size:14px}
+.ask .big{font-size:clamp(28px,7vw,40px)}
+.fb{min-height:22px;font-weight:600;font-size:15px;padding:0 12px 8px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}.fb.info{color:var(--mute)}
+
+/* map */
+.mapbox{position:relative;background:var(--sea);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.mapbox svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.st{fill:var(--land);stroke:var(--edge);stroke-width:.7;vector-effect:non-scaling-stroke;transition:fill .25s}
+.st.found{fill:var(--ok)}
+.st.miss{fill:var(--bad)}
+.st.wrong{fill:var(--bad)}
+.st.show{fill:var(--hint)}
+.st.done1{fill:var(--ok)}
+.st.done2{fill:var(--hint)}
+.st.done3{fill:var(--bad)}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.zoom button{min-height:44px;min-width:44px;padding:0 10px;background:var(--bg);box-shadow:0 1px 4px #0003;font-size:14px}
+.zoom button.sq{font-size:22px;padding:0}
+.tip{position:absolute;left:8px;bottom:8px;background:var(--bg);color:var(--ink);font-size:13px;padding:4px 8px;border-radius:8px;opacity:.85;pointer-events:none}
+#g2.on{height:100vh;height:100dvh;min-height:0}
+#g2 .mapbox{flex:1;min-height:200px}
+#g1 .mapbox{height:min(62vw,420px)}
+@media(orientation:landscape) and (max-height:500px){#g1 .mapbox{height:58vh}}
+
+/* type game */
+.inrow{display:flex;gap:8px;padding:12px}
+.inrow button{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 24px}
+.chip{background:var(--blue2);border-radius:999px;padding:4px 12px;font-size:15px}
+.chip.new{background:var(--ok);color:#fff}
+.chip.miss{background:var(--bad);color:#fff}
+.letter{width:100%;font:800 13px Archivo,sans-serif;color:var(--mute);margin-top:6px}
+
+/* result */
+#res{background:var(--blue);color:#fff}
+#res .wrap{padding-top:max(24px,env(safe-area-inset-top))}
+#res h2{font-size:clamp(32px,8vw,48px)}
+#res img{width:100%;max-width:560px;display:block;border-radius:16px;margin:16px 0 6px;box-shadow:0 8px 30px #0005;background:#fff}
+#res .hint{font-size:13px;opacity:.8}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts button{background:#fff;color:#141821}
+.acts button.ghost{background:transparent;color:#fff;border-color:#ffffff77}
+#res pre{white-space:pre-wrap;background:#ffffff1a;border-radius:12px;padding:12px;font:14px/1.5 Inter,sans-serif}
+.missed{font-size:15px;opacity:.95;white-space:pre-line}
+
+.st.set{fill:light-dark(#9db4f5,#3b5bb8)}
+.lbls text{fill:light-dark(#14213f,#fff);font:700 10px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sheet{position:fixed;inset:0;z-index:15;display:none;align-items:flex-end;justify-content:center;background:#0004}
+.sheet.on{display:flex}
+.sbox{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:62vh;box-shadow:0 -6px 24px #0003}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px}
+.shead button{min-height:40px}
+.pklist{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;overscroll-behavior:contain}
+.pklist button{text-align:left;font-weight:600;font-size:15px;padding:0 12px}
+.pklist button[hidden]{display:none}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.on{display:flex}
+.modal>div{background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;max-width:360px;width:100%}
+.qr{background:#fff;border-radius:12px;padding:10px;margin:12px auto;max-width:260px}
+.qr svg{display:block;width:100%;height:auto}
+.shlink{font-size:14px;word-break:break-all;text-align:center;color:var(--mute);margin:0 0 12px}
+#share .acts{justify-content:center;margin-top:8px}
+#share .acts button.pri,#info .acts button.pri{background:var(--blue);color:#fff}
+[data-lang][hidden]{display:none}
+#share .acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.shrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.shrow button{background:#ffffff1f;color:#fff;border:2px solid #ffffff55}
+.modal .acts button{background:var(--card);color:var(--ink)}
+.modal .acts button.pri{background:var(--bad);color:#fff}
+@media(prefers-reduced-motion:reduce){.st{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="start" class="screen on">
+  <div class="wrap pad hero">
+    <button class="langb" id="langb" data-i="langbtn">English</button>
+    <div class="topics" id="topics" role="radiogroup" data-ia="topic"></div>
+    <h1 id="stitle">Alle 50 US-Staaten</h1>
+    <p id="sintro"></p>
+    <svg class="map" id="startmap" viewBox="-60 10 1020 600" aria-hidden="true"></svg>
+    <div class="modes">
+      <button class="mode" id="m1"><b data-i="m1">Eintippen</b><span id="m1t"></span></button>
+      <button class="mode" id="m2"><b data-i="m2">Karte beschriften</b><span id="m2t"></span></button>
+    </div>
+    <p class="fine" style="margin-top:12px" data-i="zoomtip">Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.</p>
+    <div class="name"><label for="pname" data-i="name">Dein Name</label><input id="pname" maxlength="24" data-ip="nameph" placeholder="für die Scorecard" autocomplete="off"></div>
+    <div class="best" id="best"></div>
+    <div class="stored" data-i="stored"></div>
+    <div class="shrow"><button id="sh1" data-i="sh1">Link teilen</button><button id="sh2" data-i="sh2">QR-Code zeigen</button><button id="infob" data-i="infob">Datenschutz & Lizenzen</button></div>
+    <div class="fine" id="credit"></div>
+  </div>
+</section>
+
+<section id="g1" class="screen">
+  <div class="bar">
+    <div class="row">
+      <button class="ghost" data-quit data-i="quit">Beenden</button>
+      <div class="stat"><b id="g1n">0</b> / <span id="g1N">50</span> · <span id="g1t">0:00</span></div>
+    </div>
+  </div>
+  <div class="mapbox" id="g1map"></div>
+  <form class="inrow" id="g1form" autocomplete="off">
+    <input id="g1in" placeholder="Staat eintippen …" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" data-ia="inp">
+    <button class="pri" type="submit">OK</button>
+  </form>
+  <div class="fb info" id="g1fb" data-i="tipfast">Tipp: Richtig erkannte Namen werden sofort übernommen.</div>
+  <div class="chips" id="g1list"></div>
+</section>
+
+<section id="g2" class="screen">
+  <div class="bar">
+    <div class="row">
+      <button class="ghost" data-quit data-i="quit">Beenden</button>
+      <button id="g2done" data-i="solve">Auflösen</button>
+      <div class="stat"><b id="g2n">0</b> / <span id="g2N">50</span> · <span id="g2t">0:00</span></div>
+    </div>
+    <div class="fb" id="g2fb"></div>
+  </div>
+  <div class="mapbox" id="g2map"></div>
+</section>
+
+<section id="res" class="screen">
+  <div class="wrap pad">
+    <h2 id="rtitle">Geschafft</h2>
+    <img id="rimg" data-ialt="imgalt" alt="">
+    <div class="hint" data-i="holdimg">Bild gedrückt halten, um es zu speichern oder zu teilen.</div>
+    <div class="acts">
+      <button id="rcopy" data-i="copyres">Ergebnis als Text kopieren</button>
+      <button id="ragain" data-i="again">Nochmal</button>
+      <button class="ghost" id="rhome" data-i="home">Zur Auswahl</button>
+      <button class="ghost" id="rshare" data-i="shareapp">App teilen</button>
+    </div>
+    <pre id="rtext"></pre>
+    <div class="missed" id="rmissed"></div>
+  </div>
+</section>
+
+<div class="sheet" id="picker"><div class="sbox">
+  <div class="shead"><b id="pkhead">Welcher Staat ist das?</b><button id="pkclose" data-i="back">Zurück</button></div>
+  <input id="pkfilter" data-ip="filter" data-ia="filter" autocomplete="off" autocorrect="off" spellcheck="false">
+  <div class="pklist" id="pklist"></div>
+  <button id="pkclear" class="ghost" hidden data-i="clear">Zuordnung entfernen</button>
+</div></div>
+
+<div class="modal" id="share"><div>
+  <b style="font-size:20px" data-i="shtitle">Geo-Quiz teilen</b>
+  <div class="qr" id="qrbox" role="img" data-ia="qr"></div>
+  <p class="shlink" id="shlink"></p>
+  <div class="acts">
+    <button id="shcopy" class="pri" data-i="copylink">Link kopieren</button>
+    <a id="shwa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    <a id="shtg" href="#" target="_blank" rel="noopener">Telegram</a>
+    <button id="shclose" data-i="close">Schließen</button>
+  </div>
+</div></div>
+
+<div class="modal" id="info"><div class="info">
+<div data-lang="de">
+  <h3>Datenschutz</h3>
+  <p>Diese App setzt keine Cookies, nutzt keine Tracking- oder Analysedienste und lädt keine Inhalte von fremden Servern. Schriften und Karten werden zusammen mit der App ausgeliefert.</p>
+  <p>Dein Name, deine Bestwerte, die gewählte Sprache und das zuletzt gespielte Thema werden nur im Speicher deines Browsers (localStorage) abgelegt. Sie verlassen dein Gerät nicht. Mit dem Knopf unten kannst du sie jederzeit löschen.</p>
+  <p>Beim Aufruf der Seite verarbeitet der Webhoster technisch notwendige Verbindungsdaten wie deine IP-Adresse. Darauf hat die App keinen Einfluss. Die Knöpfe für WhatsApp und Telegram sind einfache Links und öffnen diese Dienste erst, wenn du sie antippst.</p>
+  <h3>Quellen und Lizenzen</h3>
+  <ul>
+    <li>USA-Karte: <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener">us-atlas</a> von Mike Bostock (ISC-Lizenz), Daten des U.S. Census Bureau (gemeinfrei). Vereinfacht und gerundet.</li>
+    <li>Deutschlandkarte: „Map of Germany“ aus <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> von Victor Cazanave, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>. Geändert: in absolute Koordinaten umgerechnet, gerundet und mit deutschen Namen versehen.</li>
+    <li>Europakarte: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> von Mike Bostock (ISC-Lizenz), Daten von <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (gemeinfrei). Geändert: auf Europa zugeschnitten und neu projiziert. Die Krim ist als Teil der Ukraine dargestellt.</li>
+    <li>Städte: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, über das Paket all-the-cities (MIT-Lizenz). Geändert: Auswahl der Städte ab 100.000 Einwohnern, auf die Karte umgerechnet.</li>
+    <li>Schriften: Inter (The Inter Project Authors) und Archivo (The Archivo Project Authors), <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>, Dateien von Fontsource.</li>
+    <li>QR-Code-Erzeugung: qrcode-generator von Kazuhiko Arase (MIT-Lizenz). „QR Code“ ist eine eingetragene Marke der DENSO WAVE INCORPORATED.</li>
+  </ul>
+  <p>Grenzen sind vereinfacht dargestellt und keine Aussage über Gebietsansprüche.</p>
+</div>
+<div data-lang="en">
+  <h3>Privacy</h3>
+  <p>This app sets no cookies, uses no tracking or analytics services and loads nothing from third-party servers. Fonts and maps ship with the app.</p>
+  <p>Your name, your best scores, the chosen language and the last topic you played are stored only in your browser’s storage (localStorage). They never leave your device. You can delete them at any time with the button below.</p>
+  <p>When you open the page, the web host processes technically necessary connection data such as your IP address. The app has no influence on this. The WhatsApp and Telegram buttons are plain links and only open those services when you tap them.</p>
+  <h3>Sources and licenses</h3>
+  <ul>
+    <li>US map: <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener">us-atlas</a> by Mike Bostock (ISC license), data from the U.S. Census Bureau (public domain). Simplified and rounded.</li>
+    <li>Germany map: “Map of Germany” from <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> by Victor Cazanave, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changed: converted to absolute coordinates, rounded and given German names.</li>
+    <li>Europe map: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> by Mike Bostock (ISC license), data from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Changed: cropped to Europe and reprojected. Crimea is shown as part of Ukraine.</li>
+    <li>Cities: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via the all-the-cities package (MIT license). Changed: cities with 100,000 people or more selected and projected onto the map.</li>
+    <li>Fonts: Inter (The Inter Project Authors) and Archivo (The Archivo Project Authors), <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>, files from Fontsource.</li>
+    <li>QR code generation: qrcode-generator by Kazuhiko Arase (MIT license). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED.</li>
+  </ul>
+  <p>Borders are simplified and make no statement about territorial claims.</p>
+</div>
+  <div class="acts"><button id="wipe" data-i="wipe">Lokale Daten löschen</button><button id="infoclose" class="pri" data-i="close">Schließen</button></div>
+</div></div>
+
+<div class="modal" id="confirm"><div>
+  <p style="margin-top:0"><b data-i="cq">Spiel beenden?</b><br><span data-i="cqt">Dein bisheriges Ergebnis wird ausgewertet.</span></p>
+  <div class="acts"><button id="cno" data-i="cont">Weiterspielen</button><button class="pri" id="cyes" data-i="quit">Beenden</button></div>
+</div></div>
+
+<script src="data.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

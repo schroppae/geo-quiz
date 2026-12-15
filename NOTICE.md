@@ -1,0 +1,17 @@
+# Drittanbieter-Inhalte und Lizenzen
+
+Diese App enthält Werke Dritter. Alle Dateien werden mit der App ausgeliefert, es wird nichts von fremden Servern geladen.
+
+| Inhalt | Urheber | Lizenz | Geändert |
+|---|---|---|---|
+| USA-Karte (`data.js`, Teil `us`) | [us-atlas](https://github.com/topojson/us-atlas), Mike Bostock; Daten: U.S. Census Bureau (gemeinfrei) | ISC, siehe `licenses/ISC-us-atlas.txt` | in SVG-Pfade umgewandelt, gerundet |
+| Deutschlandkarte (`data.js`, Teil `de.states`) | „Map of Germany“ aus [svg-maps](https://github.com/VictorCazanave/svg-maps), Victor Cazanave | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | in absolute Koordinaten umgerechnet, gerundet, deutsche Namen |
+| Europakarte (`data.js`, Teil `eu`) | [world-atlas](https://github.com/topojson/world-atlas), Mike Bostock; Daten: [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei) | ISC, siehe `licenses/ISC-world-atlas.txt` | auf Europa zugeschnitten, neu projiziert (Lambert flächentreu), Krim der Ukraine zugeordnet |
+| Städte (`data.js`, Teil `de.cities`) | [GeoNames](https://www.geonames.org/) über das Paket [all-the-cities](https://github.com/zeke/all-the-cities) | GeoNames: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Paket: MIT, siehe `licenses/MIT-all-the-cities.txt` | Städte ab 100.000 Einwohnern ausgewählt, Namen angepasst, auf die Karte projiziert |
+| Schrift Inter (`fonts/inter-*`) | The Inter Project Authors, Dateien von [Fontsource](https://fontsource.org/) | SIL Open Font License 1.1, siehe `licenses/OFL-Inter.txt` | nein |
+| Schrift Archivo (`fonts/archivo-*`) | The Archivo Project Authors, Dateien von Fontsource | SIL Open Font License 1.1, siehe `licenses/OFL-Archivo.txt` | nein |
+| QR-Code-Bibliothek (`vendor/qrcode.js`) | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), Kazuhiko Arase | MIT (Hinweis im Dateikopf) | nein |
+
+„QR Code“ ist eine eingetragene Marke der DENSO WAVE INCORPORATED.
+
+Grenzen sind vereinfacht dargestellt und keine Aussage über Gebietsansprüche.
