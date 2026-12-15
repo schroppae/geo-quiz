@@ -82,6 +82,35 @@ for(const [c,[cd,ce]] of Object.entries(CONT)){const m=WD.maps[c],k="w_"+c,items
   derive(k,"flag",{flag:true},{
     de:{label:lab[0]+" · Flaggen",vlabel:"Flaggen",title:t3[0],intro:"Erkennst du sie alle?",ph:"Land eintippen …",noun:"Länder",hint:"",credit:"Flaggen: flag-icons (MIT-Lizenz), alle im Format 4:3. "+crd[0]},
     en:{label:lab[1]+" · Flags",vlabel:"Flags",title:t3[1],intro:"Can you tell them all?",ph:"Type a country …",noun:"countries",hint:"",credit:"Flags: flag-icons (MIT license), all shown as 4:3. "+crd[1]}});}
+// ---------- Austria and Switzerland ----------
+const DA=window.DACH;
+// Kürzel: [Name, Englisch, Hauptstadt DE, Hauptstadt EN, weitere Namen des Gebiets, weitere Namen der Hauptstadt]
+const ATD={"1":["Burgenland","Burgenland","Eisenstadt","Eisenstadt",["Bgld"],[]],"2":["Kärnten","Carinthia","Klagenfurt","Klagenfurt",["Ktn","Kaernten"],["Klagenfurt am Wörthersee"]],
+ "3":["Niederösterreich","Lower Austria","St. Pölten","Sankt Pölten",["NÖ","NOE","Niederoesterreich"],["Sankt Pölten","Saint Pölten","St Poelten"]],"4":["Oberösterreich","Upper Austria","Linz","Linz",["OÖ","OOE","Oberoesterreich"],[]],
+ "5":["Salzburg","Salzburg","Salzburg","Salzburg",["Sbg"],[]],"6":["Steiermark","Styria","Graz","Graz",["Stmk"],[]],"7":["Tirol","Tyrol","Innsbruck","Innsbruck",[],[]],
+ "8":["Vorarlberg","Vorarlberg","Bregenz","Bregenz",["Vbg"],[]],"9":["Wien","Vienna","Wien","Vienna",[],[]]};
+const CHD={ZH:["Zürich","Zurich","Zürich","Zurich",[],[]],BE:["Bern","Bern","Bern","Bern",["Berne"],["Berne"]],LU:["Luzern","Lucerne","Luzern","Lucerne",[],[]],UR:["Uri","Uri","Altdorf","Altdorf",[],[]],
+ SZ:["Schwyz","Schwyz","Schwyz","Schwyz",[],[]],OW:["Obwalden","Obwalden","Sarnen","Sarnen",[],[]],NW:["Nidwalden","Nidwalden","Stans","Stans",[],[]],GL:["Glarus","Glarus","Glarus","Glarus",[],[]],
+ ZG:["Zug","Zug","Zug","Zug",[],[]],FR:["Freiburg","Fribourg","Freiburg","Fribourg",["Fribourg","Friburg"],["Fribourg"]],SO:["Solothurn","Solothurn","Solothurn","Solothurn",[],[]],
+ BS:["Basel-Stadt","Basel-Stadt","Basel","Basel",["Basel Stadt","Basel City"],["Bâle"]],BL:["Basel-Landschaft","Basel-Landschaft","Liestal","Liestal",["Baselland","Basel-Land","Basel Country"],[]],
+ SH:["Schaffhausen","Schaffhausen","Schaffhausen","Schaffhausen",[],[]],AR:["Appenzell Ausserrhoden","Appenzell Outer Rhodes","Herisau","Herisau",["Ausserrhoden","Appenzell Außerrhoden"],["Trogen"]],
+ AI:["Appenzell Innerrhoden","Appenzell Inner Rhodes","Appenzell","Appenzell",["Innerrhoden"],[]],SG:["St. Gallen","St. Gallen","St. Gallen","St. Gallen",["Sankt Gallen","Saint Gallen","St Gallen"],["Sankt Gallen","Saint Gallen"]],
+ GR:["Graubünden","Grisons","Chur","Chur",["Grisons","Grigioni","Graubuenden"],["Coira"]],AG:["Aargau","Aargau","Aarau","Aarau",[],[]],TG:["Thurgau","Thurgau","Frauenfeld","Frauenfeld",[],[]],
+ TI:["Tessin","Ticino","Bellinzona","Bellinzona",["Ticino"],["Bellenz"]],VD:["Waadt","Vaud","Lausanne","Lausanne",["Vaud","Waadtland"],[]],VS:["Wallis","Valais","Sitten","Sion",["Valais"],["Sion"]],
+ NE:["Neuenburg","Neuchâtel","Neuenburg","Neuchâtel",["Neuchâtel","Neuchatel"],["Neuchâtel","Neuchatel"]],GE:["Genf","Geneva","Genf","Geneva",["Genève","Geneve","Geneva"],["Genève","Geneve"]],JU:["Jura","Jura","Delémont","Delémont",[],["Delsberg","Delemont"]]};
+for(const [k,D,cfg] of [["at",ATD,{de:["Österreich","Bundesländer","Alle 9 Bundesländer Österreichs","Von Vorarlberg bis ins Burgenland.","Bundesland eintippen …","Bundesländer","Welches Bundesland ist das?","Tippfehler zählen, englische Namen und Kürzel wie NÖ auch.","Landeshauptstädte","Die 9 Landeshauptstädte Österreichs","Von Bregenz bis Eisenstadt."],
+    en:["Austria","States","All 9 states of Austria","From Vorarlberg to Burgenland.","Type a state …","states","Which state is this?","Typos count, and so do German names and short forms like NÖ.","Capitals","The 9 state capitals of Austria","From Bregenz to Eisenstadt."]}],
+  ["ch",CHD,{de:["Schweiz","Kantone","Alle 26 Kantone der Schweiz","Von Genf bis Graubünden. Die kleinen Kantone der Zentralschweiz lassen sich heranzoomen.","Kanton eintippen …","Kantone","Welcher Kanton ist das?","Tippfehler zählen, französische und italienische Namen und Kürzel wie ZH auch.","Hauptorte","Die 26 Kantonshauptorte","Von Altdorf bis Zug: Wo sitzen die Kantonsregierungen?"],
+    en:["Switzerland","Cantons","All 26 cantons of Switzerland","From Geneva to Graubünden. Zoom in for the small cantons of Central Switzerland.","Type a canton …","cantons","Which canton is this?","Typos count, and so do German, French and Italian names and codes like ZH.","Capitals","The 26 cantonal capitals","From Altdorf to Zug: where do the cantons govern?"]}]]){
+  const m=DA[k],shapes={},abbr={},alias={},cap={};
+  for(const [c,[n,en,cd,ce,al,cal]] of Object.entries(D)){shapes[n]=m.shapes[c];abbr[n]=k==="ch"?c:{"1":"B","2":"K","3":"NÖ","4":"OÖ","5":"S","6":"ST","7":"T","8":"V","9":"W"}[c];if(en!==n)ENN[n]=en;
+    alias[n]=[...al,...(k==="ch"?[c]:[])];cap[n]=[cd,ce,...cal];}
+  const crd=["Kartendaten: Natural Earth (gemeinfrei), vereinfacht.","Map data: Natural Earth (public domain), simplified."];
+  const tx=l=>{const x=cfg[l],i=l==="en"?1:0;return {label:x[0],vlabel:x[1],title:x[2],intro:x[3],ph:x[4],noun:x[5],q:x[6],hint:x[7],credit:crd[i]};};
+  T[k]={kind:"shape",shapes,items:Object.keys(shapes).sort(byName),vb:m.vb,regions:m.regions,abbr,alias,tx:{de:tx("de"),en:tx("en")}};
+  const ct=l=>{const x=cfg[l];return {label:x[0]+" · "+x[8],vlabel:x[8],title:x[9],intro:x[10],ph:l==="en"?"Type a capital …":"Hauptstadt eintippen …",noun:l==="en"?"capitals":x[8],
+    hint:l==="en"?"Each capital you find turns its area green. Typos count, and so do local names.":"Jede gefundene Hauptstadt färbt ihr Gebiet grün. Tippfehler zählen, örtliche Namen auch.",credit:crd[l==="en"?1:0]+(k==="ch"?(l==="en"?" For Appenzell Ausserrhoden Herisau counts, Trogen too.":" Für Appenzell Ausserrhoden zählt Herisau, Trogen auch."):"")};};
+  derive(k,"cap",{cap},{de:ct("de"),en:ct("en")});}
 const S={
   de:{sub:"Such dir eine Spielvariante aus.",m1:"Eintippen",m2:"Karte beschriften",zoomtip:"Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.",name:"Dein Name",nameph:"für die Scorecard",sh1:"Link teilen",sh2:"QR-Code zeigen",quit:"Beenden",
       tipfast:"Tipp: Richtig erkannte Namen werden sofort übernommen.",solve:"Auflösen",holdimg:"Bild gedrückt halten, um es zu speichern oder zu teilen.",copyres:"Ergebnis als Text kopieren",again:"Nochmal",home:"Zur Auswahl",shareapp:"App teilen",
@@ -227,7 +256,7 @@ function makeMap(box,onTap){
         const w=Math.min(b.width*.75,b.height*.75*4/3,90),h=w*.75;return `<image class="fl" href="${t.img}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;}
       if(s==="Florida")cx+=b.width*.2;if(s==="Michigan")cx+=b.width*.15,cy+=b.height*.2;if(s==="Louisiana")cx-=b.width*.15;
       if(s==="Brandenburg")cx-=b.width*.3,cy+=b.height*.15;if(s==="Niedersachsen")cy+=b.height*.15;
-      let fs=Math.min(bt()==="bl"?30:13,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
+      let fs=Math.min(bt()==="bl"?30:["at","ch"].includes(bt())?22:13,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
     scale();}
   function labelData(){return [...lblG.children].filter(e=>e.tagName==="text").map(e=>[+e.getAttribute("x"),+e.getAttribute("y"),e.dataset.fs?+e.dataset.fs:0,e.textContent]);}
   function ensure(s){const b=paths[s].getBBox(); // make sure the item is visible
@@ -413,7 +442,7 @@ function card(r,name,modeTxt,sub,N){
     for(const st of TP.items){const p=new Path2D(TP.shapes[st]);x.fillStyle=dots[st]?"#e7eaf0":col[r.colors[st]];x.fill(p);x.stroke(p);}
     x.lineWidth=1.5/s;for(const [st,[dx,dy]] of Object.entries(dots)){x.beginPath();x.arc(dx,dy,6/s*1.6,0,7);x.fillStyle=col[r.colors[st]];x.fill();x.stroke();}
     if(r.lbl){x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
-      for(const [lx,ly,fs,t] of r.lbl){if(!fs)continue;x.font=`700 ${Math.min(bt()==="bl"?26:16,fs*1.5)}px Inter, sans-serif`;x.fillText(t,lx,ly);}x.textAlign="left";x.textBaseline="alphabetic";}}
+      for(const [lx,ly,fs,t] of r.lbl){if(!fs)continue;x.font=`700 ${Math.min(bt()==="bl"?26:["at","ch"].includes(bt())?20:16,fs*1.5)}px Inter, sans-serif`;x.fillText(t,lx,ly);}x.textAlign="left";x.textBaseline="alphabetic";}}
   else{const rr=(N>40?4.5:6)/s*1.8;x.strokeStyle="#fff";x.lineWidth=1.5/s;
     for(const st of TP.items){x.beginPath();x.arc(CITY[st][0],CITY[st][1],rr,0,7);x.fillStyle=col[r.colors[st]];x.fill();x.stroke();}}
   x.restore();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Geo-Quiz: USA, Europa und Deutschland</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="Ein Geografie-Quiz für das Handy zu den 50 US-Bundesstaaten, den Ländern Europas und der ganzen Welt nach Kontinenten, den 16 deutschen Bundesländern und den deutschen Großstädten. Dazu Hauptstädte und Flaggen. Man tippt so viele Namen wie möglich ein, Tippfehler zählen, beschriftet eine zoombare Karte und sieht erst am Ende, was richtig war, oder sucht einen angezeigten Namen auf der Karte. Mit dunklem Modus. Am Ende gibt es eine Scorecard zum Teilen. Karten-Ratespiel im Stil eines Länderquiz, auf Deutsch und Englisch spielbar.">
+<meta name="claude:search" content="Ein Geografie-Quiz für das Handy zu den 50 US-Bundesstaaten, den Ländern Europas und der ganzen Welt nach Kontinenten, Österreichs Bundesländern, den Schweizer Kantonen, den 16 deutschen Bundesländern und den deutschen Großstädten. Dazu Hauptstädte und Flaggen. Man tippt so viele Namen wie möglich ein, Tippfehler zählen, beschriftet eine zoombare Karte und sieht erst am Ende, was richtig war, oder sucht einen angezeigten Namen auf der Karte. Mit dunklem Modus. Am Ende gibt es eine Scorecard zum Teilen. Karten-Ratespiel im Stil eines Länderquiz, auf Deutsch und Englisch spielbar.">
 <meta name="theme-color" content="#1f4ed8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -284,6 +284,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>Deutschlandkarte: „Map of Germany“ aus <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> von Victor Cazanave, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>. Geändert: in absolute Koordinaten umgerechnet, gerundet und mit deutschen Namen versehen.</li>
     <li>Europakarte: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> von Mike Bostock (ISC-Lizenz), Daten von <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (gemeinfrei). Geändert: auf Europa zugeschnitten und neu projiziert. Die Krim ist als Teil der Ukraine dargestellt.</li>
     <li>Weltkarten (<code>world.js</code>): ebenfalls world-atlas (ISC-Lizenz) mit Daten von Natural Earth (gemeinfrei). Geändert: je Kontinent zugeschnitten, neu projiziert und vereinfacht; die Krim gehört zur Ukraine, Nordzypern zu Zypern und Somaliland zu Somalia.</li>
+    <li>Karten Österreich und Schweiz (<code>dach.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> Admin-1 (gemeinfrei). Geändert: zugeschnitten, projiziert und vereinfacht.</li>
     <li>Städte: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, über das Paket all-the-cities (MIT-Lizenz). Geändert: Auswahl der Städte ab 100.000 Einwohnern, auf die Karte umgerechnet.</li>
     <li>Flaggen: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> von Panayiotis Lipiridis (MIT-Lizenz). Geändert: mit svgo verkleinert, sehr detailreiche Flaggen in kleine Bilder (WebP) umgewandelt. Alle Flaggen im einheitlichen Format 4:3, die echten Seitenverhältnisse weichen teils ab.</li>
     <li>Länder- und Hauptstadtnamen: eigene Zusammenstellung. Für die Niederlande zählt Amsterdam, für die Schweiz die Bundesstadt Bern. Bei mehreren oder umstrittenen Hauptstädten zählen alle gängigen.</li>
@@ -303,6 +304,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
     <li>Germany map: “Map of Germany” from <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> by Victor Cazanave, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changed: converted to absolute coordinates, rounded and given German names.</li>
     <li>Europe map: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a> by Mike Bostock (ISC license), data from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Changed: cropped to Europe and reprojected. Crimea is shown as part of Ukraine.</li>
     <li>World maps (<code>world.js</code>): also world-atlas (ISC license) with data from Natural Earth (public domain). Changed: cropped per continent, reprojected and simplified; Crimea belongs to Ukraine, Northern Cyprus to Cyprus and Somaliland to Somalia.</li>
+    <li>Maps of Austria and Switzerland (<code>dach.js</code>): <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> admin-1 (public domain). Changed: cropped, projected and simplified.</li>
     <li>Cities: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, license <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via the all-the-cities package (MIT license). Changed: cities with 100,000 people or more selected and projected onto the map.</li>
     <li>Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis (MIT license). Changed: minified with svgo, very detailed flags converted to small images (WebP). All flags are shown as 4:3, some real proportions differ.</li>
     <li>Country and capital names: own compilation. For the Netherlands Amsterdam counts, for Switzerland the federal city of Bern. Where there are several or disputed capitals, all common ones count.</li>
@@ -322,6 +324,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 <script src="data.js"></script>
 <script src="flags.js"></script>
 <script src="world.js"></script>
+<script src="dach.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="app.js"></script>
 </body>
