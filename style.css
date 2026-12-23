@@ -74,8 +74,8 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .mode b{display:block;font:800 22px Archivo,sans-serif;margin-bottom:4px}
 .mode span{font-weight:400;color:var(--mute);font-size:15px}
 .name{display:flex;gap:8px;align-items:center;margin-top:16px}
-.name label{white-space:nowrap;font-weight:600}
-.name input{background:#ffffff1f;border-color:#ffffff55;color:#fff;min-height:44px;font-size:16px}
+.name label{flex:none;white-space:nowrap;font-weight:600}
+.name input{flex:1;width:auto;background:#ffffff1f;border-color:#ffffff55;color:#fff;min-height:44px;font-size:16px}
 .name input::placeholder{color:#ffffffaa}
 .best{font-size:14px;opacity:.85;margin-top:12px}
 .fine{font-size:13px;opacity:.7;margin-top:18px}
@@ -166,10 +166,14 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .qr{background:#fff;border-radius:12px;padding:10px;margin:12px auto;max-width:260px}
 .qr svg{display:block;width:100%;height:auto}
 .shlink{font-size:14px;word-break:break-all;text-align:center;color:var(--mute);margin:0 0 12px}
-#share .acts{justify-content:center;margin-top:8px}
-#share .acts button.pri,#info .acts button.pri{background:var(--blue);color:#fff}
+#share .acts,#ressh .acts{justify-content:center;margin-top:8px}
+#ressh>div{max-height:92vh;overflow-y:auto}
+#rsimg{display:block;height:min(42vh,380px);width:auto;max-width:100%;margin:12px auto;border-radius:12px}
+.rshow{font-size:15px;margin:0 0 12px}
+#ressh .acts [hidden]{display:none}
+#share .acts button.pri,#ressh .acts button.pri,#info .acts button.pri{background:var(--blue);color:#fff}
 [data-lang][hidden]{display:none}
-#share .acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+#share .acts a,#ressh .acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
 .shrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .shrow button{background:#ffffff1f;color:#fff;border:2px solid #ffffff55}
 .modal .acts button{background:var(--card);color:var(--ink)}
