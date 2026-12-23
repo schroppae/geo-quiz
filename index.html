@@ -105,7 +105,8 @@
     <img id="rimg" data-ialt="imgalt" alt="">
     <div class="hint" data-i="holdimg">Bild gedrückt halten, um es zu speichern oder zu teilen.</div>
     <div class="acts">
-      <button class="pri" id="rview" data-i="rview">Auflösung auf der Karte</button>
+      <button class="pri" id="rsh" data-i="shres">Ergebnis teilen</button>
+      <button id="rview" data-i="rview">Auflösung auf der Karte</button>
       <button id="rcopy" data-i="copyres">Ergebnis als Text kopieren</button>
       <button id="ragain" data-i="again">Nochmal</button>
       <button class="ghost" id="rhome" data-i="home">Zur Auswahl</button>
@@ -147,11 +148,25 @@
   </div>
 </div></div>
 
+<div class="modal" id="ressh"><div>
+  <b class="f20" data-i="shres">Ergebnis teilen</b>
+  <img id="rsimg" data-ialt="imgalt" alt="">
+  <p class="rshow" id="rshow"></p>
+  <div class="acts">
+    <button id="rssave" class="pri" data-i="saveimg">Bild speichern</button>
+    <button id="rscopy" data-i="copyimg">Bild kopieren</button>
+    <button id="rstext" data-i="shtext">Text mit Link teilen</button>
+    <a id="rswa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    <a id="rstg" href="#" target="_blank" rel="noopener">Telegram</a>
+    <button id="rsclose" data-i="close">Schließen</button>
+  </div>
+</div></div>
+
 <div class="modal" id="info"><div class="info">
 <div data-lang="de">
   <h3>Datenschutz</h3>
   <p>Diese App setzt keine Cookies, nutzt keine Tracking- oder Analysedienste und lädt keine Inhalte von fremden Servern. Schriften, Karten und Flaggen werden zusammen mit der App ausgeliefert.</p>
-  <p>Dein Name, deine Bestwerte, die gewählte Sprache, das zuletzt gespielte Thema und die Einstellungen für Farbschema und Vibration werden nur im Speicher deines Browsers (localStorage) abgelegt. Sie verlassen dein Gerät nicht. Mit dem Knopf unten kannst du sie jederzeit löschen.</p>
+  <p>Dein Name, deine Bestwerte, die gewählte Sprache, das zuletzt gespielte Thema und die Einstellungen für Farbschema und Vibration werden nur im Speicher deines Browsers (localStorage) abgelegt. Sie verlassen dein Gerät nicht. Mit dem Knopf unten kannst du sie jederzeit löschen. Wenn du ein Ergebnis teilst, stehen dein eingetragener Name, das Ergebnis und das Datum mit auf dem Bild. Es geht nur an die App, die du dafür auswählst.</p>
   <p>Beim Aufruf der Seite verarbeitet der Webhoster technisch notwendige Verbindungsdaten wie deine IP-Adresse. Darauf hat die App keinen Einfluss. Unter github.io ist das GitHub, Inc. (USA), es gilt die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>. Auf claude.ai ist es Anthropic, es gilt die <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Anthropic</a>. Die Knöpfe für WhatsApp und Telegram sind einfache Links und öffnen diese Dienste erst, wenn du sie antippst.</p>
   <h3>Quellen und Lizenzen</h3>
   <ul>
@@ -173,7 +188,7 @@
 <div data-lang="en">
   <h3>Privacy</h3>
   <p>This app sets no cookies, uses no tracking or analytics services and loads nothing from third-party servers. Fonts, maps and flags ship with the app.</p>
-  <p>Your name, your best scores, the chosen language, the last topic you played and your color scheme and vibration settings are stored only in your browser’s storage (localStorage). They never leave your device. You can delete them at any time with the button below.</p>
+  <p>Your name, your best scores, the chosen language, the last topic you played and your color scheme and vibration settings are stored only in your browser’s storage (localStorage). They never leave your device. You can delete them at any time with the button below. When you share a result, the name you entered, the result and the date appear on the image. It only goes to the app you choose for it.</p>
   <p>When you open the page, the web host processes technically necessary connection data such as your IP address. The app has no influence on this. On github.io the host is GitHub, Inc. (USA), and the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privacy statement</a> applies. On claude.ai it is Anthropic, and the <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic privacy policy</a> applies. The WhatsApp and Telegram buttons are plain links and only open those services when you tap them.</p>
   <h3>Sources and licenses</h3>
   <ul>

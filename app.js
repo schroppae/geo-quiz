@@ -135,7 +135,7 @@ const kzName=c=>KZ[c].p+(KZ[c].k?` (${KZ[c].k})`:"");
   en:{label:"Number plates · all",vlabel:"All 717",title:"All 717 German number plates",intro:"From A for Augsburg to ZZ for Zeitz, old codes included. 20 random ones per round.",ph:"City or district …",noun:"plates",hint:"",credit:crd[1]}});}
 const S={
   de:{sub:"Such dir eine Spielvariante aus.",m1:"Eintippen",m2:"Karte beschriften",zoomtip:"Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.",name:"Dein Name",nameph:"für die Scorecard",sh1:"Link teilen",sh2:"QR-Code zeigen",quit:"Beenden",
-      tipfast:"Tipp: Richtig erkannte Namen werden sofort übernommen.",solve:"Auflösen",holdimg:"Bild gedrückt halten, um es zu speichern oder zu teilen.",copyres:"Ergebnis als Text kopieren",again:"Nochmal",home:"Zur Auswahl",shareapp:"App teilen",
+      tipfast:"Tipp: Richtig erkannte Namen werden sofort übernommen.",solve:"Auflösen",holdimg:"Bild gedrückt halten, um es zu speichern oder zu teilen.",copyres:"Ergebnis als Text kopieren",shres:"Ergebnis teilen",saveimg:"Bild speichern",copyimg:"Bild kopieren",shtext:"Text mit Link teilen",copytext:"Text mit Link kopieren",imgfail:"Geht hier nicht",beat:"Schaffst du mehr?",beatall:"Schaffst du das auch?",rsqr:"QR-Code und Link zum Quiz sind schon im Bild.",rsff:"Firefox kann Bilder nicht per Knopf teilen. Halte das Bild gedrückt und wähle „Grafik teilen“.",rstouch:"Dieser Browser kann das Bild nicht per Knopf teilen. Halte es gedrückt, um es zu teilen oder zu speichern.",rsdesk:"Dieser Browser kann das Bild nicht direkt teilen. Kopiere oder speichere es und füge es in deinen Chat ein.",again:"Nochmal",home:"Zur Auswahl",shareapp:"App teilen",
       back:"Zurück",filter:"Liste filtern …",clear:"Zuordnung entfernen",shtitle:"Geo-Quiz teilen",copylink:"Link kopieren",close:"Schließen",cq:"Spiel beenden?",cqt:"Dein bisheriges Ergebnis wird ausgewertet.",cont:"Weiterspielen",
       langbtn:"English",topic:"Thema",all:"Alles",zin:"Hineinzoomen",zout:"Herauszoomen",inp:"Name eintippen",qr:"QR-Code zur App",imgalt:"Scorecard mit Ergebnis und Karte",
       m1t:(n,h)=>`Nenne so viele ${n} wie möglich. ${h}`,m2t:(p)=>`Tippe ${p?"Punkte":"Gebiete"} auf der Karte an und wähle den Namen aus der Liste. Aufgelöst wird erst am Ende.`,
@@ -158,7 +158,7 @@ const S={
       rvgave:(s,g,r)=>`${s}: deine Antwort ${g}, richtig ist ${r}. Blau: wo ${g} hingehört.`,rvtap:(w,g)=>`${w}: du hast ${g} angetippt (blau).`,rvmine:"Deine Antworten zeigen",rvright:"Richtige Namen zeigen",
       kwhat:"Wofür steht",kwhere:"Welches Bundesland?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Leider nein: ${c} = ${n}`,kwrong3:(c,n,st)=>`Leider nein: ${c} = ${n}, liegt in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (du: ${x})`:`${c} = ${n}`},
   en:{sub:"Pick a way to play.",m1:"Type them",m2:"Label the map",zoomtip:"Zoom with two fingers or the buttons on the map.",name:"Your name",nameph:"for the scorecard",sh1:"Share link",sh2:"Show QR code",quit:"Quit",
-      tipfast:"Tip: names that match exactly are taken right away.",solve:"Reveal",holdimg:"Press and hold the image to save or share it.",copyres:"Copy result as text",again:"Play again",home:"Back to menu",shareapp:"Share app",
+      tipfast:"Tip: names that match exactly are taken right away.",solve:"Reveal",holdimg:"Press and hold the image to save or share it.",copyres:"Copy result as text",shres:"Share result",saveimg:"Save image",copyimg:"Copy image",shtext:"Share text with link",copytext:"Copy text with link",imgfail:"Not possible here",beat:"Can you beat that?",beatall:"Can you do that too?",rsqr:"The image already contains the QR code and the link to the quiz.",rsff:"Firefox can’t share images from a button. Press and hold the image and choose “Share image”.",rstouch:"This browser can’t share the image from a button. Press and hold it to share or save it.",rsdesk:"This browser can’t share the image directly. Copy or save it and paste it into your chat.",again:"Play again",home:"Back to menu",shareapp:"Share app",
       back:"Back",filter:"Filter list …",clear:"Remove answer",shtitle:"Share Geo Quiz",copylink:"Copy link",close:"Close",cq:"End the game?",cqt:"Your result so far will be scored.",cont:"Keep playing",
       langbtn:"Deutsch",topic:"Topic",all:"All",zin:"Zoom in",zout:"Zoom out",inp:"Type a name",qr:"QR code for the app",imgalt:"Scorecard with result and map",
       m1t:(n,h)=>`Name as many ${n} as you can. ${h}`,m2t:(p)=>`Tap ${p?"dots":"areas"} on the map and pick the name from the list. Answers are revealed at the end.`,
@@ -295,7 +295,7 @@ function makeMap(box,onTap){
       if(t.img){if(s==="Russland")cx-=b.width*.3,cy+=b.height*.15;if(s==="Norwegen")cx-=b.width*.25,cy+=b.height*.3;
         const w=Math.min(b.width*.75,b.height*.75*4/3,90),h=w*.75;return `<image class="fl" href="${t.img}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;}
       if(s==="Florida")cx+=b.width*.2;if(s==="Michigan")cx+=b.width*.15,cy+=b.height*.2;if(s==="Louisiana")cx-=b.width*.15;
-      if(s==="Brandenburg")cx-=b.width*.3,cy+=b.height*.15;if(s==="Niedersachsen")cy+=b.height*.15;
+      if(s==="Brandenburg")cx+=b.width*.12,cy+=b.height*.25;if(s==="Burgenland")cx+=b.width*.12,cy-=b.height*.27;if(s==="Niedersachsen")cy+=b.height*.15;
       const cap=bt()==="bl"?30:["at","ch"].includes(bt())?22:13;let fs=Math.min(t.length<=3?cap*2:cap,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
     scale();}
   function labelData(){return [...lblG.children].filter(e=>e.tagName==="text").map(e=>[+e.getAttribute("x"),+e.getAttribute("y"),e.dataset.fs?+e.dataset.fs:0,e.textContent]);}
@@ -485,18 +485,20 @@ function kEnd(){clearInterval(timer);const t=secs();
   finish({mode:kmode,plate:true,n:kok.size,t,done:kok.size+miss.length,miss,colors:{},codes:kq.map(c=>[c,kok.has(c)?"ok":c in kbad?"miss":"none"])});}
 
 // ---------- result / scorecard ----------
-let last=null;
+let last=null,resText="",resFile=null;
 function finish(r){mode=0;last=r;const name=$("pname").value.trim(),N=TP.items.length;
   const key=bestKey(r.mode),b=store.get(key,null);const better=!b||r.n>b.n||(r.n===b.n&&r.t<b.t);
   const record=better&&(r.mode===1||r.done===N);if(record)store.set(key,{n:r.n,t:r.t});renderBest();
   const modeTxt=TP.label+" · "+mName(r.mode);
   $("rtitle").textContent=r.n===N?L("perfect")(N):r.n>=N*.8?L("great"):r.n>=N/2?L("good"):L("result");
   const sub=r.mode===1&&!TP.flag&&!TP.plate?L("sub1")(TP.noun,fmt(r.t)):r.mode===2?L("sub2")(fmt(r.t)):L("sub3")(fmt(r.t));
-  $("rtext").textContent=`Geo-Quiz: ${modeTxt}${name?" · "+name:""}\n${r.n}/${N} ${sub}${record&&b?"\n"+L("record"):""}`;
+  const praise=record&&b?L("record"):r.n>=N/2?$("rtitle").textContent:"",beat=L(r.n===N?"beatall":"beat");
+  resText=`Geo-Quiz: ${modeTxt}${name?" · "+name:""}\n${r.n}/${N} ${sub}${record&&b?"\n"+L("record"):""}\n${beat}`;
+  $("rtext").textContent=resText+"\n"+APP;
   $("rmissed").textContent=r.plate?(r.miss.length?L("wrongs")(r.miss.length)+r.miss.join(" · "):L("nomix")):r.mode===1?(r.miss.length?(TP.flag?L("wrongs")(r.miss.length):L("missing"))+r.miss.join(", "):""):
     r.mode===3?(r.miss.length?L("mixes")(r.miss.length)+r.miss.join(" · ")+".":L("nomix")):
     [r.mix.length?L("mixes")(r.mix.length)+r.mix.join(" · ")+".":L("nomix"),r.open.length?L("open")+r.open.join(", "):""].filter(Boolean).join("\n\n");
-  $("rimg").src=card(r,name,modeTxt,sub,N);$("rview").hidden=!!r.plate;show("res");}
+  setCard(card(r,name,sub,N,praise,beat));$("rview").hidden=!!r.plate;show("res");}
 // ---------- review the solution on a zoomable map ----------
 const mr=makeMap($("rvmap"),tapR);
 let rsel=null,rmine=false;
@@ -529,31 +531,42 @@ function tapR(s){rsel=rsel===s?null:s;rvPaint();}
 $("rview").onclick=rvOpen;
 $("rvback").onclick=()=>show("res");
 $("rvmine").onclick=()=>{rmine=!rmine;rvPaint();};
-function card(r,name,modeTxt,sub,N){
-  const W=1080,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
-  x.fillStyle="#1f4ed8";x.fillRect(0,0,W,H);
-  x.fillStyle="#fff";x.font="800 64px Archivo, Inter, sans-serif";x.fillText("Geo-Quiz",64,120);
-  const tall=!r.plate&&TP.vb[3]>TP.vb[2];
-  x.font="600 34px Inter, sans-serif";x.globalAlpha=.85;
-  const ml=tall?modeTxt.split(" · "):[modeTxt];ml.forEach((t,i)=>x.fillText(t,64,176+i*44));
-  if(name){x.font="600 30px Inter, sans-serif";x.fillText(name,64,176+ml.length*44+2);}x.globalAlpha=1;
-  x.font="800 200px Archivo, Inter, sans-serif";x.fillText(String(r.n),56,440);
-  const nw=x.measureText(String(r.n)).width;x.font="800 80px Archivo, Inter, sans-serif";x.globalAlpha=.7;x.fillText("/"+N,72+nw,440);x.globalAlpha=1;
-  x.font="600 34px Inter, sans-serif";x.fillText(sub,64,496);
-  let box=[48,510,984,520];
-  if(r.plate){x.fillStyle="#fff";roundRect(x,...box,28);x.fill();
-    const cols=4,pw=212,ph=74,gx=(box[2]-cols*pw)/(cols+1),rows=Math.ceil(r.codes.length/cols),gy=(box[3]-rows*ph)/(rows+1);
+// Scorecard, 1080 x 1350: result on top, map edge to edge (upright maps: right-hand column), below it the
+// share of each answer as a bar, then the invitation with link and QR code.
+function card(r,name,sub,N,praise,beat){
+  const W=1080,H=1350,M=64,MB=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const A="Archivo, Inter, sans-serif",I="Inter, sans-serif",col={ok:"#17a05d",miss:"#e5483b",none:"#c4cad6"};
+  // text that shrinks to fit; returns its width
+  const fit=(t,px,py,max,size,font,w)=>{do x.font=`${w} ${size}px ${font}`;while(x.measureText(t).width>max&&--size>16);x.fillText(t,px,py);return x.measureText(t).width;};
+  const lines=(t,max)=>{const o=[""];for(const w of t.split(" ")){const n=o[o.length-1]?o[o.length-1]+" "+w:w;if(o[o.length-1]&&x.measureText(n).width>max)o.push(w);else o[o.length-1]=n;}return o;};
+  const para=(t,px,py,max,lh)=>{for(const l of lines(t,max)){x.fillText(l,px,py);py+=lh;}return py;};
+  x.fillStyle="#1f4ed8";x.fillRect(0,0,W,H);x.fillStyle="#fff";
+  const tall=!r.plate&&TP.vb[3]>TP.vb[2]*.95,box=tall?[500,0,W-500,MB]:[0,480,W,MB-480],cw=(tall?500:W)-M-(tall?32:M);
+  // who, what
+  let y=100;if(name){fit(name,M,y,cw,36,I,600);y+=72;}else y=120;
+  const [topicT,...rest]=TP.label.split(" · ");fit(topicT,M,y,cw,68,A,800);y+=52;
+  x.globalAlpha=.88;x.font=`600 34px ${I}`;
+  if(tall)for(const t of [...rest,mName(r.mode)])y=para(t,M,y,cw,44);else fit([...rest,mName(r.mode)].join(" · "),M,y,cw,34,I,600);
+  x.globalAlpha=1;
+  // score
+  const sy=tall?590:430;let ss=210,nw,Nw;
+  do{x.font=`800 ${ss}px ${A}`;nw=x.measureText(String(r.n)).width;x.font=`800 ${ss*.42}px ${A}`;Nw=x.measureText("/"+N).width;}while(nw+Nw+10>(tall?cw:600)&&--ss>80);
+  x.font=`800 ${ss}px ${A}`;x.fillText(String(r.n),M-ss*.03,sy);
+  x.font=`800 ${ss*.42}px ${A}`;x.globalAlpha=.7;x.fillText("/"+N,M+nw+6,sy);x.globalAlpha=1;
+  const tx=tall?M:M+nw+Nw+52,tw=tall?cw:W-M-tx;x.fillStyle="#ffd54a";x.font=`800 44px ${A}`;
+  const pl=praise?lines(praise,tw):[];let ty=tall?sy+82:sy-54-(pl.length-1)*48;for(const l of pl){fit(l,tx,ty,tw,44,A,800);ty+=48;}
+  x.fillStyle="#fff";x.font=`600 32px ${I}`;para(sub,tx,ty+(tall?4:0),tw,40);
+  // map or number plates
+  x.fillStyle="#fff";x.fillRect(...box);
+  if(r.plate){const cols=4,pw=216,ph=80,gx=(box[2]-cols*pw)/(cols+1),rows=Math.ceil(r.codes.length/cols),gy=(box[3]-rows*ph)/(rows+1);
     r.codes.forEach(([c,st],i)=>{const px=box[0]+gx+(i%cols)*(pw+gx),py=box[1]+gy+Math.floor(i/cols)*(ph+gy);
-      x.fillStyle={ok:"#17a05d",miss:"#e5483b",none:"#c4cad6"}[st];roundRect(x,px-5,py-5,pw+10,ph+10,14);x.fill();
+      x.fillStyle=col[st];roundRect(x,px-7,py-7,pw+14,ph+14,16);x.fill();
       x.fillStyle="#fff";roundRect(x,px,py,pw,ph,9);x.fill();x.fillStyle="#1f4ed8";x.fillRect(px,py,30,ph);
-      x.fillStyle="#141821";x.font="800 44px Archivo, Inter, sans-serif";x.textAlign="center";x.fillText(c,px+30+(pw-30)/2,py+ph/2+16);x.textAlign="left";});
+      x.fillStyle="#141821";x.font=`800 46px ${A}`;x.textAlign="center";x.fillText(c,px+30+(pw-30)/2,py+ph/2+17);x.textAlign="left";});
   }else{
-  // map box: below on wide maps, right side on tall maps
-  if(tall){const bw=476,bh=(bw-48)/TP.vb[2]*TP.vb[3]+48;box=[W-56-bw,(H-bh)/2,bw,bh];}
-  x.fillStyle="#fff";roundRect(x,...box,28);x.fill();
+  x.save();x.beginPath();x.rect(...box);x.clip();
   const [VX,VY,VW,VH]=TP.vb,s=Math.min((box[2]-48)/VW,(box[3]-48)/VH);
   x.save();x.translate(box[0]+(box[2]-VW*s)/2-VX*s,box[1]+(box[3]-VH*s)/2-VY*s);x.scale(s,s);
-  const col={ok:"#17a05d",miss:"#e5483b",none:"#c4cad6"};
   x.lineWidth=1.2/s*.9;x.strokeStyle="#fff";x.lineJoin="round";
   x.fillStyle="#e7eaf0";for(const d of TP.bg||[]){const p=new Path2D(d);x.fill(p);x.stroke(p);}
   if(TP.kind==="geo"){const G=TP.geo,base={sea:"#cfe0f3",mtn:"#d8cdb8",lake:"#cfe0f3",riv:"#7aa7d6"},cc=st=>r.colors[st]==="none"?base[G[st].c]:col[r.colors[st]];
@@ -570,14 +583,44 @@ function card(r,name,modeTxt,sub,N){
       for(const [lx,ly,fs,t] of r.lbl){if(!fs)continue;x.font=`700 ${Math.min(bt()==="bl"?26:["at","ch"].includes(bt())?20:16,fs*1.5)}px Inter, sans-serif`;x.fillText(t,lx,ly);}x.textAlign="left";x.textBaseline="alphabetic";}}
   else{const rr=(N>40?4.5:6)/s*1.8;x.strokeStyle="#fff";x.lineWidth=1.5/s;
     for(const st of TP.items){x.beginPath();x.arc(CITY[st][0],CITY[st][1],rr,0,7);x.fillStyle=col[r.colors[st]];x.fill();x.stroke();}}
+  x.restore();
   x.restore();}
-  x.font="400 24px Inter, sans-serif";x.fillStyle="#ffffffcc";
-  x.fillText(new Date().toLocaleDateString(lang==="en"?"en-GB":"de-DE"),64,1040);
-  const l1=L(r.mode===1&&!TP.flag&&!TP.plate?"lg1":"lg3"),l2=L("lg2"),lg=r.mode!==2||r.plate?[["#17a05d",l1[0]],["#e5483b",l1[1]]]:[["#17a05d",l2[0]],["#e5483b",l2[1]],["#c4cad6",l2[2]]];
-  if(tall){let ly=580;for(const [cc,t] of lg){x.fillStyle=cc;x.fillRect(64,ly-18,22,22);x.fillStyle="#ffffffcc";x.fillText(t,98,ly);ly+=40;}}
-  else{let lx=W-64;x.textAlign="right";for(const [cc,t] of [...lg].reverse()){x.fillText(t,lx,1062);lx-=x.measureText(t).width+12;x.fillStyle=cc;x.fillRect(lx-20,1044,20,20);x.fillStyle="#ffffffcc";lx-=40;}x.textAlign="left";}
+  // share of each answer, with numbers
+  const st=r.plate?r.codes.map(z=>z[1]):TP.items.map(k=>r.colors[k]),cnt=k=>st.filter(z=>z===k).length;
+  const l2=L("lg2"),l1=r.mode===2&&!r.plate?l2:L(r.mode===1&&!TP.flag&&!TP.plate?"lg1":"lg3");
+  let bx=0,lx=M;x.font=`600 26px ${I}`;
+  for(const [k,t] of [["ok",l1[0]],["miss",l1[1]],["none",l2[2]]]){const n=cnt(k);if(!n)continue;const w=W*n/st.length;
+    x.fillStyle=col[k];x.fillRect(bx,MB,w+1,18);bx+=w;
+    roundRect(x,lx,1127,24,24,5);x.fill();x.fillStyle="#fff";const s=n+" "+t;x.fillText(s,lx+34,1148);lx+=34+x.measureText(s).width+32;}
+  // invitation
+  const q=qrPath(APP),qs=184,qx=W-M-qs,qy=1128;let fw=W-2*M;
+  if(q){fw=qx-M-32;x.fillStyle="#fff";roundRect(x,qx,qy,qs,qs,14);x.fill();x.save();x.translate(qx,qy);x.scale(qs/(q.n+4),qs/(q.n+4));x.fillStyle="#141821";x.fill(new Path2D(q.d));x.restore();}
+  x.fillStyle="#fff";fit(beat,M,1226,fw,46,A,800);fit(APP.replace(/^https?:\/\//,"").replace(/\/$/,""),M,1270,fw,28,I,600);
+  x.globalAlpha=.8;fit("Geo-Quiz, "+new Date().toLocaleDateString(lang==="en"?"en-GB":"de-DE"),M,1310,fw,24,I,400);x.globalAlpha=1;
   return c.toDataURL("image/png");}
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+// ---------- share the result ----------
+function setCard(url){$("rimg").src=$("rsimg").src=url;resFile=null;
+  try{const b=atob(url.split(",")[1]);resFile=new File([Uint8Array.from(b,z=>z.charCodeAt(0))],"geo-quiz-scorecard.png",{type:"image/png"});}catch(e){}}
+// Firefox has navigator.share but no files yet (as of 162), and inside a claude.ai artifact sharing is off: then the dialog helps.
+const canFiles=()=>{try{return !!resFile&&!!navigator.canShare&&navigator.canShare({files:[resFile]})}catch(e){return false}};
+function openResShare(){const ff=/Firefox/.test(navigator.userAgent)&&/Android/.test(navigator.userAgent);
+  $("rshow").textContent=L(ff?"rsff":matchMedia("(pointer:coarse)").matches?"rstouch":"rsdesk")+" "+L("rsqr");
+  $("rssave").hidden=!ONWEB;$("rscopy").hidden=!window.ClipboardItem;$("rstext").textContent=L(navigator.share&&ONWEB?"shtext":"copytext");
+  $("rswa").href="https://wa.me/?text="+encodeURIComponent(resText+"\n"+APP);
+  $("rstg").href="https://t.me/share/url?url="+encodeURIComponent(APP)+"&text="+encodeURIComponent(resText);
+  $("ressh").classList.add("on");}
+// The link goes into the text: many apps drop a separate url when a file is attached.
+$("rsh").onclick=async()=>{if(!canFiles()){openResShare();return;}
+  try{await navigator.share({files:[resFile],text:resText+"\n"+APP});}catch(e){if(e&&(e.name==="AbortError"||e.name==="InvalidStateError"))return;openResShare();}};
+const flash=(id,k,back)=>{$(id).textContent=L(k);setTimeout(()=>$(id).textContent=L(back),2500);};
+$("rssave").onclick=()=>{const a=document.createElement("a"),u=URL.createObjectURL(resFile);a.href=u;a.download=resFile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);};
+$("rscopy").onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":resFile})]);flash("rscopy","copied","copyimg");}catch(e){flash("rscopy","imgfail","copyimg");}};
+$("rstext").onclick=async()=>{const t=resText+"\n"+APP;
+  if(navigator.share&&ONWEB){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+  try{await navigator.clipboard.writeText(t);flash("rstext","copied","copytext");}catch(e){flash("rstext","imgfail","copytext");}};
+$("rsclose").onclick=()=>$("ressh").classList.remove("on");
+$("ressh").addEventListener("click",e=>{if(e.target.id==="ressh")$("ressh").classList.remove("on");});
 $("rcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("rtext").textContent);$("rcopy").textContent=L("copied");}
   catch(e){$("rcopy").textContent=L("copyfail");}setTimeout(()=>$("rcopy").textContent=L("copyres"),2500);};
 $("ragain").onclick=()=>last&&(last.plate?kStart(last.mode):[null,g1start,g2start,g3start][last.mode]());
@@ -587,9 +630,11 @@ let TOP=true;try{TOP=window.top===window.self}catch(e){TOP=false}
 const ONWEB=TOP&&/^https?:$/.test(location.protocol); // eigenes Hosting (z. B. GitHub Pages); im Claude-Artefakt läuft die App in einem Rahmen
 const APP=ONWEB?location.origin+location.pathname.replace(/index\.html$/,""):"https://claude.ai/artifact/SXrzQ652Cczv7dfB6Zpcon";
 $("shlink").textContent=APP;
-try{const q=qrcode(0,"M");q.addData(APP);q.make();const n=q.getModuleCount();let d="";
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+2},${r+2}h1v1h-1z`;
-  $("qrbox").innerHTML=`<svg viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect width="${n+4}" height="${n+4}" fill="#fff"/><path fill="#000" d="${d}"/></svg>`;}catch(e){}
+function qrPath(t){try{const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let d="";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+2},${r+2}h1v1h-1z`;return {n,d};}catch(e){return null}}
+{const q=qrPath(APP);if(q)$("qrbox").innerHTML=`<svg viewBox="0 0 ${q.n+4} ${q.n+4}" shape-rendering="crispEdges"><rect width="${q.n+4}" height="${q.n+4}" fill="#fff"/><path fill="#000" d="${q.d}"/></svg>`;}
+// the scorecard is drawn on a canvas, which does not wait for fonts
+if(document.fonts)for(const f of ["800 20px Archivo","400 20px Inter","600 20px Inter","700 20px Inter"])document.fonts.load(f).catch(()=>{});
 if(ONWEB&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("infob").onclick=()=>$("info").classList.add("on");
 $("infoclose").onclick=()=>$("info").classList.remove("on");
