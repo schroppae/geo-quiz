@@ -135,6 +135,7 @@ const kzName=c=>KZ[c].p+(KZ[c].k?` (${KZ[c].k})`:"");
   en:{label:"Number plates · all",vlabel:"All 717",title:"All 717 German number plates",intro:"From A for Augsburg to ZZ for Zeitz, old codes included. 20 random ones per round.",ph:"City or district …",noun:"plates",hint:"",credit:crd[1]}});}
 const S={
   de:{sub:"Such dir eine Spielvariante aus.",m1:"Eintippen",m2:"Karte beschriften",zoomtip:"Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.",name:"Dein Name",nameph:"für die Scorecard",sh1:"Link teilen",sh2:"QR-Code zeigen",quit:"Beenden",
+      capital:"Hauptstadt",chcap:"Hauptort",learntip:"Hier stehen nach jedem Treffer Name und Hauptstadt.",
       tipfast:"Tipp: Richtig erkannte Namen werden sofort übernommen.",solve:"Auflösen",holdimg:"Bild gedrückt halten, um es zu speichern oder zu teilen.",copyres:"Ergebnis als Text kopieren",shres:"Ergebnis teilen",saveimg:"Bild speichern",copyimg:"Bild kopieren",shtext:"Text mit Link teilen",copytext:"Text mit Link kopieren",imgfail:"Geht hier nicht",beat:"Schaffst du mehr?",beatall:"Schaffst du das auch?",rsqr:"QR-Code und Link zum Quiz sind schon im Bild.",rsff:"Firefox kann Bilder nicht per Knopf teilen. Halte das Bild gedrückt und wähle „Grafik teilen“.",rstouch:"Dieser Browser kann das Bild nicht per Knopf teilen. Halte es gedrückt, um es zu teilen oder zu speichern.",rsdesk:"Dieser Browser kann das Bild nicht direkt teilen. Kopiere oder speichere es und füge es in deinen Chat ein.",again:"Nochmal",home:"Zur Auswahl",shareapp:"App teilen",
       back:"Zurück",filter:"Liste filtern …",clear:"Zuordnung entfernen",shtitle:"Geo-Quiz teilen",copylink:"Link kopieren",close:"Schließen",cq:"Spiel beenden?",cqt:"Dein bisheriges Ergebnis wird ausgewertet.",cont:"Weiterspielen",
       langbtn:"English",topic:"Thema",all:"Alles",zin:"Hineinzoomen",zout:"Herauszoomen",inp:"Name eintippen",qr:"QR-Code zur App",imgalt:"Scorecard mit Ergebnis und Karte",
@@ -158,6 +159,7 @@ const S={
       rvgave:(s,g,r)=>`${s}: deine Antwort ${g}, richtig ist ${r}. Blau: wo ${g} hingehört.`,rvtap:(w,g)=>`${w}: du hast ${g} angetippt (blau).`,rvmine:"Deine Antworten zeigen",rvright:"Richtige Namen zeigen",
       kwhat:"Wofür steht",kwhere:"Welches Bundesland?",kright:(c,n)=>`${c} = ${n} ✓`,kwrong:(c,n)=>`Leider nein: ${c} = ${n}`,kwrong3:(c,n,st)=>`Leider nein: ${c} = ${n}, liegt in ${st} (orange).`,kmiss:(c,n,x)=>x?`${c} = ${n} (du: ${x})`:`${c} = ${n}`},
   en:{sub:"Pick a way to play.",m1:"Type them",m2:"Label the map",zoomtip:"Zoom with two fingers or the buttons on the map.",name:"Your name",nameph:"for the scorecard",sh1:"Share link",sh2:"Show QR code",quit:"Quit",
+      capital:"Capital",chcap:"Capital",learntip:"After each hit the name and its capital show up here.",
       tipfast:"Tip: names that match exactly are taken right away.",solve:"Reveal",holdimg:"Press and hold the image to save or share it.",copyres:"Copy result as text",shres:"Share result",saveimg:"Save image",copyimg:"Copy image",shtext:"Share text with link",copytext:"Copy text with link",imgfail:"Not possible here",beat:"Can you beat that?",beatall:"Can you do that too?",rsqr:"The image already contains the QR code and the link to the quiz.",rsff:"Firefox can’t share images from a button. Press and hold the image and choose “Share image”.",rstouch:"This browser can’t share the image from a button. Press and hold it to share or save it.",rsdesk:"This browser can’t share the image directly. Copy or save it and paste it into your chat.",again:"Play again",home:"Back to menu",shareapp:"Share app",
       back:"Back",filter:"Filter list …",clear:"Remove answer",shtitle:"Share Geo Quiz",copylink:"Copy link",close:"Close",cq:"End the game?",cqt:"Your result so far will be scored.",cont:"Keep playing",
       langbtn:"Deutsch",topic:"Topic",all:"All",zin:"Zoom in",zout:"Zoom out",inp:"Type a name",qr:"QR code for the app",imgalt:"Scorecard with result and map",
@@ -189,6 +191,10 @@ const bt=()=>TP.base||topic;
 const rl=r=>r.label.split("|")[lang==="en"?1:0];
 let topic="us",TP=T.us;
 const abl=x=>TP.abbr&&TP.abbr[x]||nmS(x); // short label on a shape
+// "Frankreich · Hauptstadt: Paris", for every topic that has capitals
+function capOf(s){const t=T[bt()+"_cap"],c=t&&t.cap[s];return c?`${L(bt()==="ch"?"chcap":"capital")}: ${lang==="en"&&c[1]||c[0]}`:"";}
+function learn(id,s,ok){const e=$(id),c=s&&capOf(s);e.hidden=!capOf(TP.items[0]);e.classList.toggle("ok",!!(c&&ok));
+  e.innerHTML=c?`<b>${ok?"✓ ":""}${nmS(s)}</b> <span>${c}</span>`:`<span>${L("learntip")}</span>`;return !!c;}
 const mName=m=>TP.plate&&m===2?L("m2k"):L("m"+m);
 
 // ---------- name matching ----------
@@ -241,19 +247,69 @@ function drawMap(svg,tp,cls){
   return Object.fromEntries([...svg.querySelectorAll("[data-s]")].map(p=>[p.dataset.s,p]));}
 
 function makeMap(box,onTap){
-  let tp=null,FULL=null,k=1,paths={},svg,lblG,vb,upp=1;
+  let tp=null,FULL=null,k=1,paths={},svg,lblG,vb,upp=1,mini=null,cost=null,lmap={};
+  // small states (dots and tiny shapes) on tappable maps get a bigger dot, moved off the neighbours with a pointer line if needed
+  const callout={};
+  const obs=new MutationObserver(ms=>{for(const {target:t} of ms){const m=callout[t.dataset.s];if(m&&!m.dot)m.c.setAttribute("class",t.getAttribute("class")+" pt");}});
   box.innerHTML=`<svg preserveAspectRatio="xMidYMid meet"></svg>
   <div class="zoom"><button class="sq" data-z="in" data-ia="zin">+</button><button class="sq" data-z="out" data-ia="zout">−</button><span class="regs"></span><button data-z="all" data-i="all">Alles</button></div>`;
   svg=box.querySelector("svg");const regB=box.querySelector('.regs');
   function load(t){tp=t;FULL=[...t.vb];k=FULL[3]/FULL[2];paths=drawMap(svg,t,"st");lblG=svg.querySelector(".lbls");
+    obs.disconnect();mini=null;lmap={};for(const s in callout)delete callout[s];
     regB.innerHTML=(t.regions||[]).map((r,i)=>`<button data-z="reg" data-r="${i}">${rl(r)}</button>`).join("");set(FULL);return paths;}
   const set=v=>{const [X,Y,Wd,H]=FULL;const w=Math.min(Wd,Math.max(Wd/25,v[2])),h=w*k;
     let x=Math.min(Math.max(v[0],X-w*.5),X+Wd-w*.5),y=Math.min(Math.max(v[1],Y-h*.5),Y+H-h*.5);
     vb=[x,y,w,h];svg.setAttribute("viewBox",vb.join(" "));scale();};
+  const el=(n,a)=>{const e=document.createElementNS(NS,n);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);return e;};
+  function initMini(r){mini=[];if(!onTap||tp.kind!=="shape")return;
+    const dots=tp.dots||{},uppF=Math.max(FULL[2]/r.width,FULL[3]/r.height),g=el("g",{class:"calls"});
+    for(const s of tp.items){const p=paths[s];let ax,ay,size=0;
+      if(dots[s])[ax,ay]=dots[s];
+      else{const b=p.getBBox();size=Math.sqrt(b.width*b.height);if(tp.items.length>60||size/uppF>=11)continue;ax=b.x+b.width/2;ay=b.y+b.height/2;}
+      const m={s,ax,ay,size,dot:!!dots[s],x:ax,y:ay,line:el("line",{class:"lead"}),pin:el("circle",{class:"pin"})};g.append(m.line,m.pin);
+      if(m.dot)m.c=p;else{m.c=el("circle",{class:p.getAttribute("class")+" pt","data-s":s});g.append(m.c);obs.observe(p,{attributeFilter:["class"]});}
+      mini.push(m);callout[s]=m;}
+    svg.insertBefore(g,lblG);
+    // where are the other states, and how big is each? A coarse bitmap (state number as color) answers that quickly.
+    if(!mini.length)return;
+    const q=1400/FULL[2],c=document.createElement("canvas");c.width=1400;c.height=Math.ceil(FULL[3]*q);
+    const x=c.getContext("2d",{willReadFrequently:true});x.scale(q,q);x.translate(-FULL[0],-FULL[1]);
+    tp.items.forEach((s,i)=>{if(!callout[s]){x.fillStyle=`rgb(${i+1},0,0)`;x.fill(new Path2D(tp.shapes[s]));}});
+    const data=x.getImageData(0,0,c.width,c.height).data,id=new Uint8Array(c.width*c.height),area=new Array(256).fill(0);
+    for(let i=0;i<id.length;i++)if(data[i*4+3]>127)area[id[i]=data[i*4]]++;
+    // how bad is it to hide this point? Water: not at all. A small state: a lot. A large one: little.
+    cost=(px,py)=>{const i=Math.floor((px-FULL[0])*q),j=Math.floor((py-FULL[1])*q);if(i<0||j<0||i>=c.width||j>=c.height)return 0;
+      const n=id[j*c.width+i];return n?Math.min(1,600/(area[n]/(q*q*upp*upp))):0;};}
+  const around=(n,d)=>Array.from({length:n},(_,i)=>[d*Math.cos(i*2*Math.PI/n),d*Math.sin(i*2*Math.PI/n)]);
+  const crosses=(a,b,c,d,e,f,g,h)=>{const side=(x1,y1,x2,y2,x,y)=>Math.sign((x2-x1)*(y-y1)-(y2-y1)*(x-x1));
+    return side(a,b,c,d,e,f)!==side(a,b,c,d,g,h)&&side(e,f,g,h,a,b)!==side(e,f,g,h,c,d);};
+  const SPOTS=[[0,0],...around(12,24),...around(12,34),...around(12,46)],PROBE=[[0,0],...around(8,7),...around(8,13)];
+  function layout(){let flipped=false;const placed=[],far=(a,b,c,d,px)=>Math.hypot(a-c,b-d)>=px*upp;
+    for(const m of mini){const was=m.hide;
+      const crowd=mini.filter(o=>o!==m&&!far(o.ax,o.ay,m.ax,m.ay,30)).length>=3; // zoomed out too far: leave it alone
+      m.hide=!m.dot&&(crowd||m.size/upp>=30);m.reach=crowd?10:22;if(was!==m.hide)flipped=true;
+      let best=SPOTS[0],bs=1e9;
+      if(!crowd&&!m.hide)for(const sp of SPOTS){const x=m.ax+sp[0]*upp,y=m.ay+sp[1]*upp;
+        if(x<FULL[0]+9*upp||y<FULL[1]+9*upp||x>FULL[0]+FULL[2]-9*upp||y>FULL[1]+FULL[3]-9*upp)continue;
+        if(!mini.every(o=>o===m||far(x,y,o.ax,o.ay,24))||!placed.every(o=>far(x,y,o.x,o.y,26)))continue;
+        const cover=PROBE.reduce((a,p)=>a+cost(x+p[0]*upp,y+p[1]*upp),0)/PROBE.length;
+        const tangled=placed.some(o=>o.off&&crosses(m.ax,m.ay,x,y,o.ax,o.ay,o.x,o.y));
+        const score=cover*100+Math.hypot(...sp)*.7+(tangled?30:0)-(m.spot===sp?8:0);if(score<bs){bs=score;best=sp;}}
+      m.spot=best;m.x=m.ax+best[0]*upp;m.y=m.ay+best[1]*upp;m.off=best!==SPOTS[0]&&!m.hide;if(!m.hide)placed.push(m);
+      const R=(crowd?5:9)*upp;m.c.setAttribute("cx",m.x);m.c.setAttribute("cy",m.y);m.c.setAttribute("r",R);m.c.style.display=m.hide?"none":"";
+      m.line.style.display=m.pin.style.display=m.off?"":"none";m.pin.setAttribute("cx",m.ax);m.pin.setAttribute("cy",m.ay);m.pin.setAttribute("r",2.5*upp);
+      if(m.off){const d=Math.hypot(m.x-m.ax,m.y-m.ay),f=(d-R)/d;m.line.setAttribute("x1",m.ax);m.line.setAttribute("y1",m.ay);m.line.setAttribute("x2",m.ax+(m.x-m.ax)*f);m.line.setAttribute("y2",m.ay+(m.y-m.ay)*f);}}
+    return flipped;}
   function scale(){const r=svg.getBoundingClientRect();if(!r.width)return;upp=Math.max(vb[2]/r.width,vb[3]/r.height);
     for(const c of Object.values(paths))if(c.tagName==="circle")c.setAttribute("r",(tp.items.length>40&&tp.kind==="point"?5:6.5)*upp);
     for(const t of lblG.children){if(t.tagName==="image"){if(t.dataset.x){const w=26*upp;t.setAttribute("width",w);t.setAttribute("height",w*.75);t.setAttribute("x",+t.dataset.x+8*upp);t.setAttribute("y",+t.dataset.y-w*.375);}continue;}
-      if(t.dataset.x){t.style.fontSize=12*upp+"px";t.setAttribute("x",+t.dataset.x+9*upp);}else t.style.fontSize=t.dataset.fs+"px";}}
+      if(t.dataset.x){t.style.fontSize=12*upp+"px";t.setAttribute("x",+t.dataset.x+9*upp);}else t.style.fontSize=t.dataset.fs+"px";}
+    if(!mini)initMini(r);
+    if(!mini.length)return;
+    if(layout())renderLabels();
+    for(const t of lblG.children){const m=callout[t.dataset.s];if(!m||m.hide)continue;const img=t.tagName==="image";
+      t.setAttribute("x",m.x+(img?11:12)*upp);t.setAttribute("y",img?m.y-26*upp*.375:m.y);
+      if(img){t.setAttribute("width",26*upp);t.setAttribute("height",26*.75*upp);}else t.style.fontSize=12*upp+"px";}}
   new ResizeObserver(()=>tp&&scale()).observe(box);
   const zoomAt=(f,cx,cy)=>set([cx-(cx-vb[0])*f,cy-(cy-vb[1])*f,vb[2]*f]);
   const toSvg=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse());};
@@ -283,22 +339,29 @@ function makeMap(box,onTap){
     if(tp.kind==="point"){const p=toSvg(x,y);let best=null,bd=1e9; // nearest dot within 24px
       for(const s of tp.items){const d=Math.hypot(CITY[s][0]-p.x,CITY[s][1]-p.y);if(d<bd){bd=d;best=s;}}
       return bd/upp<=24?best:null;}
+    if(mini&&mini.length){const p=toSvg(x,y),under=at(x,y);let best=null,bd=1;
+      // small states win within a finger's width over water, but over a neighbour only on their dot itself
+      for(const m of mini){if(m.hide)continue;const reach=under&&under!==m.s?Math.min(12,m.reach):m.reach,
+          d=Math.min(Math.hypot(m.x-p.x,m.y-p.y)/upp/reach,Math.hypot(m.ax-p.x,m.ay-p.y)/upp/6);if(d<=bd){bd=d;best=m.s;}}
+      if(best)return best;}
     let s=at(x,y);if(s)return s;
     for(const r of [8,16])for(let i=0;i<8;i++){s=at(x+r*Math.cos(i*Math.PI/4),y+r*Math.sin(i*Math.PI/4));if(s)return s;}return null;}
-  function labels(map){ // map: {item: text or {img: url}}
-    lblG.innerHTML=Object.entries(map).map(([s,t])=>{
-      const el=paths[s];if(el.tagName==="circle"){const cx=el.getAttribute("cx"),cy=el.getAttribute("cy");
-        if(t.img)return `<image href="${t.img}" data-x="${cx}" data-y="${cy}" preserveAspectRatio="none"/>`;
-        return `<text class="pl" data-x="${cx}" x="${cx}" y="${cy}">${t}</text>`;}
+  function labels(map){lmap=map;renderLabels();scale();} // map: {item: text or {img: url}}
+  function renderLabels(){
+    lblG.innerHTML=Object.entries(lmap).map(([s,t])=>{
+      const el=paths[s],m=callout[s];if(el.tagName==="circle"||m&&!m.hide){const cx=m?m.x:el.getAttribute("cx"),cy=m?m.y:el.getAttribute("cy");
+        // tiny shapes keep their place on the scorecard
+        const card=m&&!m.dot&&!t.img?` data-card="${m.ax},${m.ay},${Math.max(6,m.size/2)}"`:"";
+        if(t.img)return `<image href="${t.img}" data-s="${s}" data-x="${cx}" data-y="${cy}" preserveAspectRatio="none"/>`;
+        return `<text class="pl" data-s="${s}" data-x="${cx}"${card} x="${cx}" y="${cy}">${t}</text>`;}
       const b=paths[s].getBBox();let cx=b.x+b.width/2,cy=b.y+b.height/2;
       if(el.classList.contains("line")){const v=el.querySelector(".v"),q=v.getPointAtLength(v.getTotalLength()*.5);cx=q.x;cy=q.y;}
       if(t.img){if(s==="Russland")cx-=b.width*.3,cy+=b.height*.15;if(s==="Norwegen")cx-=b.width*.25,cy+=b.height*.3;
         const w=Math.min(b.width*.75,b.height*.75*4/3,90),h=w*.75;return `<image class="fl" href="${t.img}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;}
       if(s==="Florida")cx+=b.width*.2;if(s==="Michigan")cx+=b.width*.15,cy+=b.height*.2;if(s==="Louisiana")cx-=b.width*.15;
       if(s==="Brandenburg")cx+=b.width*.12,cy+=b.height*.25;if(s==="Burgenland")cx+=b.width*.12,cy-=b.height*.27;if(s==="Niedersachsen")cy+=b.height*.15;
-      const cap=bt()==="bl"?30:["at","ch"].includes(bt())?22:13;let fs=Math.min(t.length<=3?cap*2:cap,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");
-    scale();}
-  function labelData(){return [...lblG.children].filter(e=>e.tagName==="text").map(e=>[+e.getAttribute("x"),+e.getAttribute("y"),e.dataset.fs?+e.dataset.fs:0,e.textContent]);}
+      const cap=bt()==="bl"?30:["at","ch"].includes(bt())?22:13;let fs=Math.min(t.length<=3?cap*2:cap,Math.max(9,b.width/2.6));if(t.length>3)fs=Math.min(fs,Math.max(6,b.width/(t.length*.62)));return `<text data-fs="${fs}" x="${cx}" y="${cy}">${t}</text>`;}).join("");}
+  function labelData(){return [...lblG.children].filter(e=>e.tagName==="text").map(e=>e.dataset.card?[...e.dataset.card.split(",").map(Number),e.textContent]:[+e.getAttribute("x"),+e.getAttribute("y"),e.dataset.fs?+e.dataset.fs:0,e.textContent]);}
   function ensure(s){const b=paths[s].getBBox(); // make sure the item is visible
     if(b.x<vb[0]||b.y<vb[1]||b.x+b.width>vb[0]+vb[2]||b.y+b.height>vb[1]+vb[3])set(FULL);}
   return {load,get paths(){return paths},reset:()=>set(FULL),labels,labelData,ensure};}
@@ -359,7 +422,7 @@ function g1start(){mode=1;found=new Set();fwrong={};m1.load(TP);m1.labels({});
   $("g1in").placeholder=TP.ph;renderList(null);
   $("g1fb").className="fb info";$("g1fb").textContent=TP.flag?"":L("tipfast");
   $("g1ask").hidden=!TP.flag;if(TP.flag){fq=shuffle([...TP.items]);fi=0;showFlag();}
-  show("g1");m1.reset();startTimer("g1t");quitFn=g1end;setTimeout(()=>$("g1in").focus(),50);}
+  learn("g1learn");show("g1");m1.reset();startTimer("g1t");quitFn=g1end;setTimeout(()=>$("g1in").focus(),50);}
 function showFlag(){$("g1flag").src=FLAG[fq[fi]];$("g1k").textContent=`${fi+1}/${fq.length}`;}
 function nextFlag(){fi++;if(fi>=fq.length)g1end();else showFlag();}
 function renderList(fresh,missing){
@@ -371,21 +434,24 @@ function renderList(fresh,missing){
   $("g1list").innerHTML=h;}
 function take(s){found.add(s);m1.paths[s].classList.add("found");$("g1n").textContent=found.size;renderList(s);vib();
   m1.labels(Object.fromEntries([...found].map(x=>[x,TP.kind==="shape"?abl(x):nm(x)])));
-  $("g1in").value="";if(TP.flag)nextFlag();else if(found.size===TP.items.length)g1end();}
+  $("g1in").value="";const shown=learn("g1learn",s,true),last=TP.flag?fi+1>=fq.length:found.size===TP.items.length;
+  if(last&&shown){clearInterval(timer);const t=secs(),run=found;setTimeout(()=>{if(mode===1&&found===run)g1end(t);},1800);}
+  else if(TP.flag)nextFlag();else if(last)g1end();}
 function g1try(live){const v=$("g1in").value;const s=match(v,live);const fb=$("g1fb");
+  if(TP.flag&&found.size&&fi+1>=fq.length&&found.has(fq[fi]))return; // last flag is solved, result follows
   if(!s){if(!live&&norm(v).length){fb.className="fb bad";fb.textContent=L("unknown")(v.trim());}return;}
   if(TP.flag){const want=fq[fi];
     if(s===want){fb.className="fb ok";fb.textContent=`${nmS(s)} ✓`;take(s);}
-    else if(!live){fwrong[want]=s;m1.paths[want].classList.add("miss");fb.className="fb bad";fb.textContent=L("fwrong")(v.trim(),nmS(want));
+    else if(!live){fwrong[want]=s;m1.paths[want].classList.add("miss");learn("g1learn");fb.className="fb bad";fb.textContent=L("fwrong")(v.trim(),nmS(want));
       $("g1in").value="";renderList(null);nextFlag();}
     return;}
   if(found.has(s)){fb.className="fb info";fb.textContent=L("have")(nm(s));$("g1in").value="";return;}
   fb.className="fb ok";fb.textContent=norm(v)===norm(nm(s))?`${nm(s)} ✓`:L("counts")(v.trim(),nm(s));take(s);}
 $("g1in").addEventListener("input",()=>g1try(true));
 $("g1form").addEventListener("submit",e=>{e.preventDefault();g1try(false);$("g1in").focus();});
-$("g1skip").onclick=()=>{if(mode!==1||!TP.flag)return;const want=fq[fi];fwrong[want]=null;m1.paths[want].classList.add("miss");
-  $("g1fb").className="fb info";$("g1fb").textContent=L("fskip")(nmS(want));$("g1in").value="";renderList(null);nextFlag();$("g1in").focus();};
-function g1end(){clearInterval(timer);const t=secs();
+$("g1skip").onclick=()=>{if(mode!==1||!TP.flag||found.has(fq[fi]))return;const want=fq[fi];fwrong[want]=null;m1.paths[want].classList.add("miss");
+  learn("g1learn");$("g1fb").className="fb info";$("g1fb").textContent=L("fskip")(nmS(want));$("g1in").value="";renderList(null);nextFlag();$("g1in").focus();};
+function g1end(at){clearInterval(timer);const t=typeof at==="number"?at:secs();
   if(TP.flag){const miss=Object.keys(fwrong).map(s=>L("fmiss")(nmS(s),fwrong[s]&&nmS(fwrong[s])));
     finish({mode:1,n:found.size,t,miss,ans:{...fwrong},colors:Object.fromEntries(TP.items.map(s=>[s,found.has(s)?"ok":s in fwrong?"miss":"none"]))});return;}
   const miss=TP.items.filter(s=>!found.has(s)).sort(byNm).map(nmL);
@@ -395,10 +461,12 @@ function g1end(){clearInterval(timer);const t=secs();
 const m2=makeMap($("g2map"),tap2);
 let guess={},cur=null;
 function g2start(){mode=2;guess={};cur=null;m2.load(TP);m2.labels({});
-  $("g2N").textContent=TP.items.length;$("g2t").textContent="0:00";g2count();show("g2");m2.reset();startTimer("g2t");quitFn=g2end;}
+  $("g2N").textContent=TP.items.length;$("g2t").textContent="0:00";g2count();learn2();show("g2");m2.reset();startTimer("g2t");quitFn=g2end;}
 function g2count(){const n=Object.keys(guess).length,N=TP.items.length;$("g2n").textContent=n;
   $("g2fb").className="fb info";$("g2fb").textContent=n===N?L("allset"):n?L("again2"):L("start2")(TP.kind==="point");
   $("g2done").classList.toggle("pri",n===N);}
+// only with plain names: after picking a flag or a capital, the country name would give the answer away
+function learn2(s){if(TP.flag||TP.cap)$("g2learn").hidden=true;else learn("g2learn",s);}
 function paint2(){for(const [k,p] of Object.entries(m2.paths))p.setAttribute("class",(p.dataset.c||"st"+(p.tagName==="circle"?" pt":""))+(k===cur?" show":guess[k]?" set":""));}
 function tap2(s){if(mode!==2)return;cur=s;paint2();
   const used=new Set(Object.values(guess));
@@ -415,8 +483,8 @@ $("picker").addEventListener("pointerdown",()=>{pkArmed=true;});$("picker").addE
 function closePick(){$("picker").classList.remove("on");cur=null;paint2();}
 const lab2=()=>m2.labels(Object.fromEntries(Object.entries(guess).map(([k,n])=>[k,TP.flag?{img:FLAG[n]}:TP.kind!=="shape"||TP.cap?nm(n):TP.abbr[n]])));
 $("pklist").addEventListener("click",e=>{if(!pkArmed)return;const bn=e.target.closest&&e.target.closest("button[data-n]");const n=bn&&bn.dataset.n;if(!n||!cur)return;
-  guess[cur]=n;lab2();g2count();closePick();});
-$("pkclear").onclick=()=>{if(!pkArmed)return;delete guess[cur];lab2();g2count();closePick();};
+  guess[cur]=n;lab2();g2count();learn2(n);closePick();});
+$("pkclear").onclick=()=>{if(!pkArmed)return;delete guess[cur];lab2();g2count();learn2();closePick();};
 $("pkclose").onclick=()=>{if(pkArmed)closePick();};
 $("picker").addEventListener("click",e=>{if(pkArmed&&e.target.id==="picker")closePick();});
 $("pkfilter").addEventListener("input",()=>{const q=norm($("pkfilter").value);
@@ -434,20 +502,21 @@ const m3=makeMap($("g3map"),tap3);
 let q3=[],i3=0,ok3=new Set(),bad3={},lock3=false;
 function g3start(){mode=3;q3=shuffle([...TP.items]);i3=0;ok3=new Set();bad3={};lock3=false;m3.load(TP);m3.labels({});
   $("g3N").textContent=TP.items.length;$("g3n").textContent=0;$("g3t").textContent="0:00";
-  $("g3fb").className="fb info";$("g3fb").textContent="";show("g3");m3.reset();startTimer("g3t");quitFn=g3end;ask3();}
+  $("g3fb").className="fb info";$("g3fb").textContent="";learn("g3learn");show("g3");m3.reset();startTimer("g3t");quitFn=g3end;ask3();}
 function ask3(){const s=q3[i3];$("g3k").textContent=`${i3+1}/${q3.length}`;
   $("g3lab").textContent=TP.flag?L("whereflag"):L("where");$("g3q").textContent=TP.flag?"":nm(s)+"?";
   $("g3img").hidden=!TP.flag;if(TP.flag)$("g3img").src=FLAG[s];}
 const lab3=extra=>m3.labels(Object.assign(Object.fromEntries([...ok3,...Object.keys(bad3)].map(x=>[x,TP.kind==="shape"?abl(x):nm(x)])),extra||{}));
-function next3(d){lock3=true;setTimeout(()=>{if(mode!==3)return;lock3=false;i3++;if(i3>=q3.length)g3end();else ask3();},d);}
+function next3(d,at){lock3=true;const run=q3;setTimeout(()=>{if(mode!==3||q3!==run)return;lock3=false;i3++;if(i3>=q3.length)g3end(at);else ask3();},d);}
 function tap3(t){if(mode!==3||lock3)return;const s=q3[i3],fb=$("g3fb");
   if(t===s){ok3.add(s);m3.paths[s].classList.add("found");$("g3n").textContent=ok3.size;vib();
-    fb.className="fb ok";fb.textContent=L("right");lab3();next3(250);return;}
+    const shown=learn("g3learn",s,true);fb.className="fb ok";fb.textContent=shown?"":L("right");lab3();
+    if(shown&&i3+1>=q3.length){clearInterval(timer);next3(1800,secs());}else next3(250);return;}
   bad3[s]=t;const pt=m3.paths[t],ps=m3.paths[s];pt.classList.add("wrong");ps.classList.add("show");m3.ensure(s);
-  lab3({[s]:TP.kind==="point"?nm(s):nmS(s)});
+  learn("g3learn");lab3({[s]:TP.kind==="point"?nm(s):nmS(s)});
   fb.className="fb bad";fb.textContent=L("wrong3")(nmS(t),TP.cap?nmL(s):nmS(s));
   lock3=true;setTimeout(()=>{pt.classList.remove("wrong");ps.classList.remove("show");ps.classList.add("miss");if(mode===3)lab3();next3(0);},1700);}
-function g3end(){clearInterval(timer);const t=secs();
+function g3end(at){clearInterval(timer);const t=typeof at==="number"?at:secs();
   const miss=Object.entries(bad3).map(([s,x])=>L("miss3")(TP.flag?L("flagn")(nmS(s)):TP.cap?nmL(s):nm(s),nmS(x)));
   finish({mode:3,n:ok3.size,t,done:ok3.size+miss.length,miss,ans:{...bad3},colors:Object.fromEntries(TP.items.map(s=>[s,ok3.has(s)?"ok":s in bad3?"miss":"none"]))});}
 
@@ -520,13 +589,14 @@ function rvPaint(){const r=last,a=r.ans||{};
   mr.labels(L1);
   $("rvmine").textContent=L(rmine?"rvright":"rvmine");
   const fb=$("rvfb");if(!rsel){fb.className="fb info";fb.textContent=L("rvtip");return;}
-  const s=rsel,st=r.colors[s],g=a[s],who=TP.flag?L("flagn")(nmS(s)):nmL(s);
-  if(st==="ok"){fb.className="fb ok";fb.textContent=L("rvok")(who);return;}
+  const s=rsel,st=r.colors[s],g=a[s],who=TP.flag?L("flagn")(nmS(s)):nmL(s),more=capOf(s)&&!(TP.cap&&st!=="miss")?" · "+capOf(s):"";
+  if(st==="ok"){fb.className="fb ok";fb.textContent=L("rvok")(who)+more;return;}
   fb.className=st==="miss"?"fb bad":"fb info";
-  if(st==="none"){fb.textContent=L(r.mode===3?"rvnotask":"rvopen")(who);return;}
+  if(st==="none"){fb.textContent=L(r.mode===3?"rvnotask":"rvopen")(who)+more;return;}
   if(r.mode===1)fb.textContent=TP.flag?(g?L("rvflag1")(nmS(s),nmS(g)):L("rvskip")(who)):L("rvmissing")(who);
   else if(r.mode===2)fb.textContent=TP.flag?L("rvflag2")(nmS(s),nmS(g)):L("rvgave")(TP.cap?L("capof")(nmS(s)).replace("?",""):nmS(s),nm(g),nm(s));
-  else fb.textContent=L("rvtap")(who,nmS(g));}
+  else fb.textContent=L("rvtap")(who,nmS(g));
+  if(!TP.cap)fb.textContent+=more;}
 function tapR(s){rsel=rsel===s?null:s;rvPaint();}
 $("rview").onclick=rvOpen;
 $("rvback").onclick=()=>show("res");

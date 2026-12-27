@@ -90,6 +90,13 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .ask{padding:0 12px 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .ask .lab{color:var(--mute);font-size:14px}
 .ask .big{font-size:clamp(28px,7vw,40px)}
+.learn{margin:0 12px 8px;padding:5px 10px;min-height:52px;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;column-gap:10px;border-radius:10px;background:var(--card);line-height:1.3}
+.learn b{font:800 19px Archivo,Inter,sans-serif}.learn span{font-weight:600;font-size:15px}
+.learn>span:only-child{font-weight:400;font-size:13px;color:var(--mute)}
+.learn.ok{background:var(--ok);color:#fff}
+.learn[hidden]{display:none}
+.calls .lead{stroke:var(--ink);stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none}
+.calls .pin{fill:var(--ink);pointer-events:none}
 .fb{min-height:22px;font-weight:600;font-size:15px;padding:0 12px 8px}
 .fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}.fb.info{color:var(--mute)}
 
