@@ -194,7 +194,7 @@ const abl=x=>TP.abbr&&TP.abbr[x]||nmS(x); // short label on a shape
 // "Frankreich · Hauptstadt: Paris", for every topic that has capitals
 function capOf(s){const t=T[bt()+"_cap"],c=t&&t.cap[s];return c?`${L(bt()==="ch"?"chcap":"capital")}: ${lang==="en"&&c[1]||c[0]}`:"";}
 // facts (facts.js): each time a country comes up, the next of its facts
-const factTopic=()=>bt()==="eu"||bt()==="w_all";
+const factTopic=()=>["eu","us","bl","at"].includes(bt())||bt().startsWith("w_");
 function nextFact(s){const a=factTopic()&&window.FACTS[s];if(!a)return "";const seen=store.get("facts",{}),n=seen[s]||0;
   seen[s]=n+1;store.set("facts",seen);return a[n%a.length][lang==="en"?1:0];}
 function learn(id,s,ok){const e=$(id),c=s&&capOf(s),f=c&&ok?nextFact(s):"";e.hidden=!capOf(TP.items[0]);e.classList.toggle("ok",!!(c&&ok));
