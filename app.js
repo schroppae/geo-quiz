@@ -193,8 +193,14 @@ let topic="us",TP=T.us;
 const abl=x=>TP.abbr&&TP.abbr[x]||nmS(x); // short label on a shape
 // "Frankreich · Hauptstadt: Paris", for every topic that has capitals
 function capOf(s){const t=T[bt()+"_cap"],c=t&&t.cap[s];return c?`${L(bt()==="ch"?"chcap":"capital")}: ${lang==="en"&&c[1]||c[0]}`:"";}
-function learn(id,s,ok){const e=$(id),c=s&&capOf(s);e.hidden=!capOf(TP.items[0]);e.classList.toggle("ok",!!(c&&ok));
-  e.innerHTML=c?`<b>${ok?"✓ ":""}${nmS(s)}</b> <span>${c}</span>`:`<span>${L("learntip")}</span>`;return !!c;}
+// facts (facts.js): each time a country comes up, the next of its facts
+const factTopic=()=>["eu","us","bl","at"].includes(bt())||bt().startsWith("w_");
+function nextFact(s){const a=factTopic()&&window.FACTS[s];if(!a)return "";const seen=store.get("facts",{}),n=seen[s]||0;
+  seen[s]=n+1;store.set("facts",seen);return a[n%a.length][lang==="en"?1:0];}
+function learn(id,s,ok){const e=$(id),c=s&&capOf(s),f=c&&ok?nextFact(s):"";e.hidden=!capOf(TP.items[0]);e.classList.toggle("ok",!!(c&&ok));
+  e.classList.toggle("facts",factTopic()&&id!=="g2learn"); // fixed height, so the map does not jump
+  e.innerHTML=c?`<b>${ok?"✓ ":""}${nmS(s)}</b> <span>${c}</span>${f?`<em>${f}</em>`:""}`:`<span>${L("learntip")}</span>`;
+  return c?(f?3500:1800):0;} // how long to show it before the result screen
 const mName=m=>TP.plate&&m===2?L("m2k"):L("m"+m);
 
 // ---------- name matching ----------
@@ -435,7 +441,7 @@ function renderList(fresh,missing){
 function take(s){found.add(s);m1.paths[s].classList.add("found");$("g1n").textContent=found.size;renderList(s);vib();
   m1.labels(Object.fromEntries([...found].map(x=>[x,TP.kind==="shape"?abl(x):nm(x)])));
   $("g1in").value="";const shown=learn("g1learn",s,true),last=TP.flag?fi+1>=fq.length:found.size===TP.items.length;
-  if(last&&shown){clearInterval(timer);const t=secs(),run=found;setTimeout(()=>{if(mode===1&&found===run)g1end(t);},1800);}
+  if(last&&shown){clearInterval(timer);const t=secs(),run=found;setTimeout(()=>{if(mode===1&&found===run)g1end(t);},shown);}
   else if(TP.flag)nextFlag();else if(last)g1end();}
 function g1try(live){const v=$("g1in").value;const s=match(v,live);const fb=$("g1fb");
   if(TP.flag&&found.size&&fi+1>=fq.length&&found.has(fq[fi]))return; // last flag is solved, result follows
@@ -511,7 +517,7 @@ function next3(d,at){lock3=true;const run=q3;setTimeout(()=>{if(mode!==3||q3!==r
 function tap3(t){if(mode!==3||lock3)return;const s=q3[i3],fb=$("g3fb");
   if(t===s){ok3.add(s);m3.paths[s].classList.add("found");$("g3n").textContent=ok3.size;vib();
     const shown=learn("g3learn",s,true);fb.className="fb ok";fb.textContent=shown?"":L("right");lab3();
-    if(shown&&i3+1>=q3.length){clearInterval(timer);next3(1800,secs());}else next3(250);return;}
+    if(shown&&i3+1>=q3.length){clearInterval(timer);next3(shown,secs());}else next3(250);return;}
   bad3[s]=t;const pt=m3.paths[t],ps=m3.paths[s];pt.classList.add("wrong");ps.classList.add("show");m3.ensure(s);
   learn("g3learn");lab3({[s]:TP.kind==="point"?nm(s):nmS(s)});
   fb.className="fb bad";fb.textContent=L("wrong3")(nmS(t),TP.cap?nmL(s):nmS(s));
@@ -570,7 +576,7 @@ function finish(r){mode=0;last=r;const name=$("pname").value.trim(),N=TP.items.l
   setCard(card(r,name,sub,N,praise,beat));$("rview").hidden=!!r.plate;show("res");}
 // ---------- review the solution on a zoomable map ----------
 const mr=makeMap($("rvmap"),tapR);
-let rsel=null,rmine=false;
+let rsel=null,rmine=false,rfact="";
 const rcls={ok:"found",miss:"miss",none:""};
 function rvOpen(){if(!last||last.plate)return;rsel=null;rmine=false;mr.load(TP);
   const N=TP.items.length;$("rvn").textContent=last.n;$("rvN").textContent=N;
@@ -588,6 +594,7 @@ function rvPaint(){const r=last,a=r.ans||{};
   if(rsel&&!rmine&&a[rsel]&&r.colors[rsel]==="miss"&&TP.items.includes(a[rsel])&&last.mode!==1)L1[a[rsel]]=TP.kind==="shape"&&!TP.flag&&!TP.cap?nmS(a[rsel]):rvLabel(a[rsel]);
   mr.labels(L1);
   $("rvmine").textContent=L(rmine?"rvright":"rvmine");
+  $("rvfact").textContent=rsel?rfact:"";$("rvfact").hidden=!rsel||!rfact;
   const fb=$("rvfb");if(!rsel){fb.className="fb info";fb.textContent=L("rvtip");return;}
   const s=rsel,st=r.colors[s],g=a[s],who=TP.flag?L("flagn")(nmS(s)):nmL(s),more=capOf(s)&&!(TP.cap&&st!=="miss")?" · "+capOf(s):"";
   if(st==="ok"){fb.className="fb ok";fb.textContent=L("rvok")(who)+more;return;}
@@ -597,7 +604,7 @@ function rvPaint(){const r=last,a=r.ans||{};
   else if(r.mode===2)fb.textContent=TP.flag?L("rvflag2")(nmS(s),nmS(g)):L("rvgave")(TP.cap?L("capof")(nmS(s)).replace("?",""):nmS(s),nm(g),nm(s));
   else fb.textContent=L("rvtap")(who,nmS(g));
   if(!TP.cap)fb.textContent+=more;}
-function tapR(s){rsel=rsel===s?null:s;rvPaint();}
+function tapR(s){rsel=rsel===s?null:s;rfact=rsel?nextFact(rsel):"";rvPaint();}
 $("rview").onclick=rvOpen;
 $("rvback").onclick=()=>show("res");
 $("rvmine").onclick=()=>{rmine=!rmine;rvPaint();};
