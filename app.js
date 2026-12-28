@@ -253,7 +253,7 @@ function drawMap(svg,tp,cls){
   return Object.fromEntries([...svg.querySelectorAll("[data-s]")].map(p=>[p.dataset.s,p]));}
 
 function makeMap(box,onTap){
-  let tp=null,FULL=null,k=1,paths={},svg,lblG,vb,upp=1,mini=null,cost=null,lmap={};
+  let tp=null,FULL=null,k=1,paths={},svg,lblG,vb,upp=1,mini=null,cost=null,areaPx=null,states=null,lmap={};
   // small states (dots and tiny shapes) on tappable maps get a bigger dot, moved off the neighbours with a pointer line if needed
   const callout={};
   const obs=new MutationObserver(ms=>{for(const {target:t} of ms){const m=callout[t.dataset.s];if(m&&!m.dot)m.c.setAttribute("class",t.getAttribute("class")+" pt");}});
@@ -283,26 +283,35 @@ function makeMap(box,onTap){
     tp.items.forEach((s,i)=>{if(!callout[s]){x.fillStyle=`rgb(${i+1},0,0)`;x.fill(new Path2D(tp.shapes[s]));}});
     const data=x.getImageData(0,0,c.width,c.height).data,id=new Uint8Array(c.width*c.height),area=new Array(256).fill(0);
     for(let i=0;i<id.length;i++)if(data[i*4+3]>127)area[id[i]=data[i*4]]++;
-    // how bad is it to hide this point? Water: not at all. A small state: a lot. A large one: little.
+    // how bad is it to hide this point? Water: not at all. Any land: clearly worse. A small state: most.
     cost=(px,py)=>{const i=Math.floor((px-FULL[0])*q),j=Math.floor((py-FULL[1])*q);if(i<0||j<0||i>=c.width||j>=c.height)return 0;
-      const n=id[j*c.width+i];return n?Math.min(1,600/(area[n]/(q*q*upp*upp))):0;};}
+      const n=id[j*c.width+i];return n?Math.max(.6,Math.min(1,600/(area[n]/(q*q*upp*upp)))):0;};
+    // how many different states does a straight line cross?
+    states=(ax,ay,bx,by)=>{const seen=new Set(),n=Math.ceil(Math.hypot(bx-ax,by-ay)/upp/4);
+      for(let t=1;t<=n;t++){const i=Math.floor((ax+(bx-ax)*t/n-FULL[0])*q),j=Math.floor((ay+(by-ay)*t/n-FULL[1])*q);
+        if(i>=0&&j>=0&&i<c.width&&j<c.height&&id[j*c.width+i])seen.add(id[j*c.width+i]);}
+      return seen.size;};
+    // on-screen size of a state in square px (0 for the small ones)
+    areaPx=s=>(area[tp.items.indexOf(s)+1]||0)/(q*q*upp*upp);}
   const around=(n,d)=>Array.from({length:n},(_,i)=>[d*Math.cos(i*2*Math.PI/n),d*Math.sin(i*2*Math.PI/n)]);
   const crosses=(a,b,c,d,e,f,g,h)=>{const side=(x1,y1,x2,y2,x,y)=>Math.sign((x2-x1)*(y-y1)-(y2-y1)*(x-x1));
     return side(a,b,c,d,e,f)!==side(a,b,c,d,g,h)&&side(e,f,g,h,a,b)!==side(e,f,g,h,c,d);};
-  const SPOTS=[[0,0],...around(12,24),...around(12,34),...around(12,46)],PROBE=[[0,0],...around(8,7),...around(8,13)];
+  const SPOTS=[[0,0],...around(12,24),...around(12,34),...around(12,46),...around(16,60),...around(16,76)],PROBE=[[0,0],...around(8,7),...around(8,13)];
   function layout(){let flipped=false;const placed=[],far=(a,b,c,d,px)=>Math.hypot(a-c,b-d)>=px*upp;
     for(const m of mini){const was=m.hide;
       const crowd=mini.filter(o=>o!==m&&!far(o.ax,o.ay,m.ax,m.ay,30)).length>=3; // zoomed out too far: leave it alone
       m.hide=!m.dot&&(crowd||m.size/upp>=30);m.reach=crowd?10:22;if(was!==m.hide)flipped=true;
-      let best=SPOTS[0],bs=1e9;
+      let best=SPOTS[0],bs=1e9,land=0;
       if(!crowd&&!m.hide)for(const sp of SPOTS){const x=m.ax+sp[0]*upp,y=m.ay+sp[1]*upp;
         if(x<FULL[0]+9*upp||y<FULL[1]+9*upp||x>FULL[0]+FULL[2]-9*upp||y>FULL[1]+FULL[3]-9*upp)continue;
         if(!mini.every(o=>o===m||far(x,y,o.ax,o.ay,24))||!placed.every(o=>far(x,y,o.x,o.y,26)))continue;
+        if(Math.hypot(...sp)>47&&states(m.ax,m.ay,x,y)>1)continue; // very long lines only across the surrounding country
         const cover=PROBE.reduce((a,p)=>a+cost(x+p[0]*upp,y+p[1]*upp),0)/PROBE.length;
         const tangled=placed.some(o=>o.off&&crosses(m.ax,m.ay,x,y,o.ax,o.ay,o.x,o.y));
-        const score=cover*100+Math.hypot(...sp)*.7+(tangled?30:0)-(m.spot===sp?8:0);if(score<bs){bs=score;best=sp;}}
+        const score=cover*100+Math.hypot(...sp)*.7+(tangled?30:0)-(m.spot===sp?8:0);if(score<bs){bs=score;best=sp;land=cover;}}
       m.spot=best;m.x=m.ax+best[0]*upp;m.y=m.ay+best[1]*upp;m.off=best!==SPOTS[0]&&!m.hide;if(!m.hide)placed.push(m);
-      const R=(crowd?5:9)*upp;m.c.setAttribute("cx",m.x);m.c.setAttribute("cy",m.y);m.c.setAttribute("r",R);m.c.style.display=m.hide?"none":"";
+      m.rad=crowd?5:land>.2?13:9; // a dot that has to lie on another country is drawn bigger
+      const R=m.rad*upp;m.c.setAttribute("cx",m.x);m.c.setAttribute("cy",m.y);m.c.setAttribute("r",R);m.c.style.display=m.hide?"none":"";
       m.line.style.display=m.pin.style.display=m.off?"":"none";m.pin.setAttribute("cx",m.ax);m.pin.setAttribute("cy",m.ay);m.pin.setAttribute("r",2.5*upp);
       if(m.off){const d=Math.hypot(m.x-m.ax,m.y-m.ay),f=(d-R)/d;m.line.setAttribute("x1",m.ax);m.line.setAttribute("y1",m.ay);m.line.setAttribute("x2",m.ax+(m.x-m.ax)*f);m.line.setAttribute("y2",m.ay+(m.y-m.ay)*f);}}
     return flipped;}
@@ -346,8 +355,10 @@ function makeMap(box,onTap){
       for(const s of tp.items){const d=Math.hypot(CITY[s][0]-p.x,CITY[s][1]-p.y);if(d<bd){bd=d;best=s;}}
       return bd/upp<=24?best:null;}
     if(mini&&mini.length){const p=toSvg(x,y),under=at(x,y);let best=null,bd=1;
-      // small states win within a finger's width over water, but over a neighbour only on their dot itself
-      for(const m of mini){if(m.hide)continue;const reach=under&&under!==m.s?Math.min(12,m.reach):m.reach,
+      // small states win within a finger's width over water; over a neighbour only on their dot itself
+      // (plus a small margin if that neighbour is large enough to still be tapped elsewhere)
+      const big=under&&areaPx(under)>3000;
+      for(const m of mini){if(m.hide)continue;const reach=under&&under!==m.s?Math.min(m.reach,big?m.rad+3:12):m.reach,
           d=Math.min(Math.hypot(m.x-p.x,m.y-p.y)/upp/reach,Math.hypot(m.ax-p.x,m.ay-p.y)/upp/6);if(d<=bd){bd=d;best=m.s;}}
       if(best)return best;}
     let s=at(x,y);if(s)return s;
