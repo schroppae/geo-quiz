@@ -197,7 +197,10 @@ function capOf(s){const t=T[bt()+"_cap"],c=t&&t.cap[s];return c?`${L(bt()==="ch"
 const factTopic=()=>["eu","us","bl","at"].includes(bt())||bt().startsWith("w_");
 function nextFact(s){const a=factTopic()&&window.FACTS[s];if(!a)return "";const seen=store.get("facts",{}),n=seen[s]||0;
   seen[s]=n+1;store.set("facts",seen);return a[n%a.length][lang==="en"?1:0];}
-const flagOf=s=>bt()==="eu"||bt().startsWith("w_")?FLAG[s]:""; // countries only
+// countries from flags.js, states of the USA, Germany and Austria from stateflags.js
+function flagOf(s){const b=bt();if(b==="eu"||b.startsWith("w_"))return FLAG[s];
+  const c=b==="us"?"US-"+USAB[s]:b==="bl"?"DE-"+(BLAB[s]==="NRW"?"NW":BLAB[s]):b==="at"?"AT-"+Object.keys(ATD).find(k=>ATD[k][0]===s):"";
+  return window.STATEFLAGS[c]||"";}
 function learn(id,s,ok){const e=$(id),c=s&&capOf(s),fl=c?flagOf(s):"",f=c&&ok?nextFact(s):"";e.hidden=!capOf(TP.items[0]);e.classList.toggle("ok",!!(c&&ok));
   e.classList.toggle("facts",factTopic()&&id!=="g2learn"); // fixed height, so the map does not jump
   e.innerHTML=c?`${fl?`<img class="flag" src="${fl}" alt="">`:""}<b>${ok?"✓ ":""}${nmS(s)}</b> <span>${c}</span>${f?`<em>${f}</em>`:""}`:`<span>${L("learntip")}</span>`;

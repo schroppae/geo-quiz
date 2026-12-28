@@ -97,7 +97,7 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .learn[hidden]{display:none}
 .learn.facts{min-height:116px}
 .learn em{flex-basis:100%;font-style:normal;font-size:14px;line-height:1.35;margin-top:3px}
-.learn .flag{height:28px;width:auto;aspect-ratio:4/3;align-self:center}
+.learn .flag{height:28px;width:auto;max-width:56px;object-fit:contain;align-self:center}
 .excard{margin:0 12px 8px;padding:8px 10px;min-height:172px;display:flex;flex-direction:column;justify-content:center;border-radius:10px;background:var(--card);line-height:1.35}
 .excard p{margin:0;text-align:center;color:var(--mute);font-size:14px}
 #exinfo{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
