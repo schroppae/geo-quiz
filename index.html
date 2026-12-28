@@ -31,6 +31,7 @@
       <button class="mode" id="m1"><b data-i="m1">Eintippen</b><span id="m1t"></span></button>
       <button class="mode" id="m2"><b data-i="m2">Karte beschriften</b><span id="m2t"></span></button>
       <button class="mode" id="m3"><b data-i="m3">Auf der Karte finden</b><span id="m3t"></span></button>
+      <button class="mode" id="explore"><b data-i="explore">Welt erkunden</b><span data-i="exploret"></span></button>
     </div>
     <p class="fine mt12" data-i="zoomtip">Zoomen geht mit zwei Fingern oder den Knöpfen auf der Karte.</p>
     <div class="name"><label for="pname" data-i="name">Dein Name</label><input id="pname" maxlength="24" data-ip="nameph" placeholder="für die Scorecard" autocomplete="off"></div>
@@ -131,6 +132,24 @@
     <div class="fact" id="rvfact" hidden></div>
   </div>
   <div class="mapbox" id="rvmap"></div>
+</section>
+
+<section id="ex" class="screen">
+  <div class="bar">
+    <div class="row">
+      <button class="ghost" id="exback" data-i="back">Zurück</button>
+      <div class="stat" data-i="extitle">Erkunden</div>
+    </div>
+    <div class="excard" aria-live="polite">
+      <p id="extip" data-i="extip"></p>
+      <div id="exinfo" hidden>
+        <img class="flag" id="exflag" alt="">
+        <div><b id="exname"></b><span id="excap"></span><small id="excont"></small></div>
+        <em id="exfact"></em>
+      </div>
+    </div>
+  </div>
+  <div class="mapbox" id="exmap"></div>
 </section>
 
 <div class="sheet" id="picker"><div class="sbox">
