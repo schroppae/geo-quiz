@@ -146,7 +146,7 @@ const S={
       sub1:(n,t)=>`${n} in ${t}`,sub2:t=>`richtig zugeordnet in ${t}`,record:"Neuer Rekord!",missing:"Gefehlt haben: ",mixes:n=>`Verwechslungen (${n}): `,nomix:"Keine einzige Verwechslung!",open:"Nicht zugeordnet: ",
       lg1:["gefunden","gefehlt"],lg2:["richtig","verwechselt","offen"],copied:"Kopiert ✓",copyfail:"Kopieren nicht erlaubt, Text unten markieren",linkfail:"Bitte Link oben markieren",
       shtxt:"Spiel das Geo-Quiz mit mir: USA, Europa und Deutschland, mit Hauptstädten und Flaggen",stored:"Name, Bestwerte und Einstellungen werden nur in deinem Browser gespeichert. Keine Cookies.",infob:"Datenschutz & Lizenzen",wipe:"Lokale Daten löschen",wiped:"Gelöscht ✓",
-      m3:"Auf der Karte finden",m3t:"Ein Name wird angezeigt, du tippst die richtige Stelle auf der Karte an. Ein Versuch pro Name.",m3c:"Eine Hauptstadt wird angezeigt, du tippst ihr Gebiet auf der Karte an. Ein Versuch pro Stadt.",m3f:"Eine Flagge wird angezeigt, du tippst das Land auf der Karte an. Ein Versuch pro Flagge.",
+      explore:"Welt erkunden",exploret:"Ohne Punkte und Zeit: Tippe ein Land an und sieh Flagge, Hauptstadt und eine Kleinigkeit dazu.",extitle:"Erkunden",extip:"Tippe auf ein Land. Zoomen geht mit zwei Fingern oder den Knöpfen.",m3:"Auf der Karte finden",m3t:"Ein Name wird angezeigt, du tippst die richtige Stelle auf der Karte an. Ein Versuch pro Name.",m3c:"Eine Hauptstadt wird angezeigt, du tippst ihr Gebiet auf der Karte an. Ein Versuch pro Stadt.",m3f:"Eine Flagge wird angezeigt, du tippst das Land auf der Karte an. Ein Versuch pro Flagge.",
       m1f:"Eine Flagge nach der anderen: Tippe das Land ein. Ein Versuch pro Flagge, „Weiß nicht“ springt weiter.",m2c:"Tippe ein Gebiet an und wähle seine Hauptstadt aus der Liste. Aufgelöst wird erst am Ende.",m2f:"Tippe ein Land an und wähle seine Flagge aus. Aufgelöst wird erst am Ende.",
       best3:a=>`Finden: ${a}`,where:"Wo liegt",whereflag:"Wo liegt dieses Land?",whichflag:"Welches Land ist das?",capof:s=>`Hauptstadt von ${s}?`,flagof:s=>`Flagge von ${s}?`,flagn:s=>`Flagge von ${s}`,
       right:"Richtig ✓",wrong3:(t,a)=>`Das war ${t}. Richtig: ${a} (orange markiert).`,miss3:(a,t)=>`${a}: ${t} angetippt`,skip:"Weiß nicht",
@@ -170,7 +170,7 @@ const S={
       sub1:(n,t)=>`${n} in ${t}`,sub2:t=>`placed correctly in ${t}`,record:"New record!",missing:"Missing: ",mixes:n=>`Mix-ups (${n}): `,nomix:"Not a single mix-up!",open:"Not placed: ",
       lg1:["found","missing"],lg2:["correct","mixed up","open"],copied:"Copied ✓",copyfail:"Copying is blocked, select the text below",linkfail:"Please select the link above",
       shtxt:"Play the Geo Quiz with me: USA, Europe and Germany, with capitals and flags",stored:"Your name, scores and settings are stored only in your browser. No cookies.",infob:"Privacy & licenses",wipe:"Delete local data",wiped:"Deleted ✓",
-      m3:"Find on the map",m3t:"A name is shown and you tap the right spot on the map. One try per name.",m3c:"A capital is shown and you tap its area on the map. One try per city.",m3f:"A flag is shown and you tap the country on the map. One try per flag.",
+      explore:"Explore the world",exploret:"No score, no clock: tap a country to see its flag, capital and a little fact.",extitle:"Explore",extip:"Tap a country. Zoom with two fingers or the buttons.",m3:"Find on the map",m3t:"A name is shown and you tap the right spot on the map. One try per name.",m3c:"A capital is shown and you tap its area on the map. One try per city.",m3f:"A flag is shown and you tap the country on the map. One try per flag.",
       m1f:"One flag after another: type the country. One try per flag, “Don’t know” skips.",m2c:"Tap an area and pick its capital from the list. Answers are revealed at the end.",m2f:"Tap a country and pick its flag. Answers are revealed at the end.",
       best3:a=>`Find: ${a}`,where:"Where is",whereflag:"Where is this country?",whichflag:"Which country is this?",capof:s=>`Capital of ${s}?`,flagof:s=>`Flag of ${s}?`,flagn:s=>`Flag of ${s}`,
       right:"Correct ✓",wrong3:(t,a)=>`That was ${t}. Correct: ${a} (marked orange).`,miss3:(a,t)=>`${a}: tapped ${t}`,skip:"Don’t know",
@@ -197,9 +197,13 @@ function capOf(s){const t=T[bt()+"_cap"],c=t&&t.cap[s];return c?`${L(bt()==="ch"
 const factTopic=()=>["eu","us","bl","at"].includes(bt())||bt().startsWith("w_");
 function nextFact(s){const a=factTopic()&&window.FACTS[s];if(!a)return "";const seen=store.get("facts",{}),n=seen[s]||0;
   seen[s]=n+1;store.set("facts",seen);return a[n%a.length][lang==="en"?1:0];}
-function learn(id,s,ok){const e=$(id),c=s&&capOf(s),f=c&&ok?nextFact(s):"";e.hidden=!capOf(TP.items[0]);e.classList.toggle("ok",!!(c&&ok));
+// countries from flags.js, states of the USA, Germany and Austria from stateflags.js
+function flagOf(s){const b=bt();if(b==="eu"||b.startsWith("w_"))return FLAG[s];
+  const c=b==="us"?"US-"+USAB[s]:b==="bl"?"DE-"+(BLAB[s]==="NRW"?"NW":BLAB[s]):b==="at"?"AT-"+Object.keys(ATD).find(k=>ATD[k][0]===s):"";
+  return window.STATEFLAGS[c]||"";}
+function learn(id,s,ok){const e=$(id),c=s&&capOf(s),fl=c?flagOf(s):"",f=c&&ok?nextFact(s):"";e.hidden=!capOf(TP.items[0]);e.classList.toggle("ok",!!(c&&ok));
   e.classList.toggle("facts",factTopic()&&id!=="g2learn"); // fixed height, so the map does not jump
-  e.innerHTML=c?`<b>${ok?"✓ ":""}${nmS(s)}</b> <span>${c}</span>${f?`<em>${f}</em>`:""}`:`<span>${L("learntip")}</span>`;
+  e.innerHTML=c?`${fl?`<img class="flag" src="${fl}" alt="">`:""}<b>${ok?"✓ ":""}${nmS(s)}</b> <span>${c}</span>${f?`<em>${f}</em>`:""}`:`<span>${L("learntip")}</span>`;
   return c?(f?3500:1800):0;} // how long to show it before the result screen
 const mName=m=>TP.plate&&m===2?L("m2k"):L("m"+m);
 
@@ -619,6 +623,21 @@ function tapR(s){rsel=rsel===s?null:s;rfact=rsel?nextFact(rsel):"";rvPaint();}
 $("rview").onclick=rvOpen;
 $("rvback").onclick=()=>show("res");
 $("rvmine").onclick=()=>{rmine=!rmine;rvPaint();};
+// ---------- explore the world: tap a country, see name, capital, flag and a fact ----------
+const mx=makeMap($("exmap"),tapX);
+let xsel=null,xfact="";
+function exOpen(){mode=0;xsel=null;mx.load(T.w_all);mx.labels({});exPaint();show("ex");mx.reset();}
+function exPaint(){const s=xsel;
+  for(const [k,p] of Object.entries(mx.paths))p.setAttribute("class",(p.dataset.c||"st"+(p.tagName==="circle"?" pt":""))+(k===s?" show":""));
+  $("extip").hidden=!!s;$("exinfo").hidden=!s;if(!s)return;
+  const i=lang==="en"?1:0,c=Object.keys(CONT).find(k=>k!=="all"&&s in WD.maps[k].abbr),cap=WCAP[s];
+  $("exflag").src=FLAG[s];$("exflag").alt=L("flagn")(nmS(s));$("exname").textContent=nmS(s);
+  $("excap").textContent=`${L("capital")}: ${lang==="en"&&cap[1]||cap[0]}`;$("excont").textContent=c?CONT[c][i]:["Europa","Europe"][i];$("exfact").textContent=xfact;}
+function tapX(s){xsel=xsel===s?null:s;const a=xsel&&window.FACTS[s];
+  if(a){const seen=store.get("facts",{}),n=seen[s]||0;seen[s]=n+1;store.set("facts",seen);xfact=a[n%a.length][lang==="en"?1:0];}else xfact="";
+  exPaint();}
+$("explore").onclick=exOpen;
+$("exback").onclick=()=>show("start");
 // Scorecard, 1080 x 1350: result on top, map edge to edge (upright maps: right-hand column), below it the
 // share of each answer as a bar, then the invitation with link and QR code.
 function card(r,name,sub,N,praise,beat){

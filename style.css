@@ -97,6 +97,16 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .learn[hidden]{display:none}
 .learn.facts{min-height:116px}
 .learn em{flex-basis:100%;font-style:normal;font-size:14px;line-height:1.35;margin-top:3px}
+.learn .flag{height:28px;width:auto;max-width:56px;object-fit:contain;align-self:center}
+.excard{margin:0 12px 8px;padding:8px 10px;min-height:172px;display:flex;flex-direction:column;justify-content:center;border-radius:10px;background:var(--card);line-height:1.35}
+.excard p{margin:0;text-align:center;color:var(--mute);font-size:14px}
+#exinfo{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+#exinfo[hidden],#extip[hidden]{display:none}
+#exflag{height:68px;width:auto;aspect-ratio:4/3}
+#exinfo b{display:block;font:800 21px/1.15 Archivo,Inter,sans-serif}
+#exinfo span{display:block;font-weight:600;font-size:15px}
+#exinfo small{display:block;color:var(--mute);font-size:13px}
+#exinfo em{grid-column:1/-1;font-style:normal;font-size:14px;line-height:1.35}
 .fact{padding:0 12px 10px;font-size:14px;line-height:1.4}.fact[hidden]{display:none}
 .calls .lead{stroke:var(--ink);stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none}
 .calls .pin{fill:var(--ink);pointer-events:none}
@@ -132,8 +142,8 @@ input{font:600 18px Inter,system-ui,sans-serif;width:100%;min-height:52px;border
 .zoom .regs{display:flex;gap:6px;overflow-x:auto;max-width:calc(100vw - 190px);scrollbar-width:none}
 .zoom .regs button{flex:none}
 .tip{position:absolute;left:8px;bottom:8px;background:var(--bg);color:var(--ink);font-size:13px;padding:4px 8px;border-radius:8px;opacity:.85;pointer-events:none}
-#g2.on,#g3.on,#rv.on{height:100vh;height:100dvh;min-height:0}
-#g2 .mapbox,#g3 .mapbox,#rv .mapbox{flex:1;min-height:200px}
+#g2.on,#g3.on,#rv.on,#ex.on{height:100vh;height:100dvh;min-height:0}
+#g2 .mapbox,#g3 .mapbox,#rv .mapbox,#ex .mapbox{flex:1;min-height:200px}
 #g1 .mapbox{height:min(62vw,420px)}
 @media(orientation:landscape) and (max-height:500px){#g1 .mapbox{height:58vh}}
 
